@@ -135,4 +135,19 @@ abstract class MelkProDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun reminderDao(): ReminderDao
     abstract fun visitDao(): VisitDao
+    abstract fun propertyImageDao(): PropertyImageDao
+    abstract fun propertyDocumentDao(): PropertyDocumentDao
+    abstract fun propertyMatchDao(): PropertyMatchDao
+    abstract fun followUpDao(): FollowUpDao
+    abstract fun contractDao(): ContractDao
+    abstract fun commissionDao(): CommissionDao
+    abstract fun paymentDao(): PaymentDao
+    abstract fun auditLogDao(): AuditLogDao
+    abstract fun backupMetadataDao(): BackupMetadataDao
+    abstract fun syncOperationDao(): SyncOperationDao
+    abstract fun agencyDao(): AgencyDao
+    abstract fun roleDao(): RoleDao
+    abstract fun permissionDao(): PermissionDao
+    abstract fun userDao(): UserDao
+    abstract fun deviceDao(): DeviceDao
 }

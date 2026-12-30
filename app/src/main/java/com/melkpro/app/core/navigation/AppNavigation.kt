@@ -20,7 +20,13 @@ import com.melkpro.app.feature.customers.AddCustomerScreen
 import com.melkpro.app.feature.customers.CustomerDetailScreen
 import com.melkpro.app.feature.customers.CustomerViewModel
 import com.melkpro.app.feature.customers.CustomersScreen
+import com.melkpro.app.feature.contracts.ContractScreen
+import com.melkpro.app.feature.contracts.ContractViewModel
 import com.melkpro.app.feature.home.HomeScreen
+import com.melkpro.app.feature.matches.MatchScreen
+import com.melkpro.app.feature.matches.MatchViewModel
+import com.melkpro.app.feature.followups.FollowUpViewModel
+import com.melkpro.app.feature.followups.FollowUpsScreen
 import com.melkpro.app.feature.more.MoreScreen
 import com.melkpro.app.feature.more.ReminderViewModel
 import com.melkpro.app.feature.properties.AddPropertyScreen
@@ -48,6 +54,9 @@ fun AppNavigation(
     val reminderVm: ReminderViewModel = hiltViewModel()
     val calendarVm: CalendarViewModel = hiltViewModel()
     val backupVm: BackupViewModel = hiltViewModel()
+    val followUpVm: FollowUpViewModel = hiltViewModel()
+    val contractVm: ContractViewModel = hiltViewModel()
+    val matchVm: MatchViewModel = hiltViewModel()
 
     val properties by propertyVm.properties.collectAsState()
     val customers by customerVm.customers.collectAsState()
@@ -55,6 +64,9 @@ fun AppNavigation(
     val transactions by transactionVm.transactions.collectAsState()
     val reminders by reminderVm.reminders.collectAsState()
     val visits by calendarVm.visits.collectAsState()
+    val followUps by followUpVm.followUps.collectAsState()
+    val contracts by contractVm.contracts.collectAsState()
+    val matchResults by matchVm.matches.collectAsState()
 
     var currentTab by remember { mutableIntStateOf(0) }
     var selectedPropertyId by remember { mutableStateOf<String?>(null) }
@@ -208,6 +220,43 @@ fun AppNavigation(
             BackupScreen(vm = backupVm, onBack = { activeTool = null })
         }
 
+        activeTool == "followups" -> {
+            FollowUpsScreen(
+                followUps = followUps,
+                customers = customers,
+                onBack = { activeTool = null },
+                onAdd = { customerId, at, notes ->
+                    followUpVm.addFollowUp(customerId, at, notes)
+                },
+                onSetStatus = { f, status -> followUpVm.setStatus(f, status) },
+                onDelete = { followUpVm.softDelete(it) }
+            )
+        }
+
+        activeTool == "contracts" -> {
+            ContractScreen(
+                contracts = contracts,
+                properties = properties,
+                customers = customers,
+                onBack = { activeTool = null },
+                onAdd = { input ->
+                    contractVm.addContract(input)
+                },
+                onSetStatus = { c, status -> contractVm.setStatus(c, status) },
+                onDelete = { contractVm.softDelete(it) }
+            )
+        }
+
+        activeTool == "matches" -> {
+            LaunchedEffect(Unit) { matchVm.computeMatches() }
+            MatchScreen(
+                matches = matchResults,
+                properties = properties,
+                customers = customers,
+                onBack = { activeTool = null }
+            )
+        }
+
         else -> {
             val tabs = listOf(
                 NavTab("خانه", Icons.Rounded.Home),
@@ -338,7 +387,10 @@ fun AppNavigation(
                             onOpenCommission = { openCommission() },
                             onOpenCompare = { activeTool = "compare" },
                             onOpenCalendar = { activeTool = "calendar" },
-                            onOpenBackup = { activeTool = "backup" }
+                            onOpenBackup = { activeTool = "backup" },
+                            onOpenFollowUps = { activeTool = "followups" },
+                            onOpenContracts = { activeTool = "contracts" },
+                            onOpenMatches = { activeTool = "matches" }
                         )
                     }
                 }

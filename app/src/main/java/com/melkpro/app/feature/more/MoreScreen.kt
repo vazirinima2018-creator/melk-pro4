@@ -40,7 +40,10 @@ fun MoreScreen(
     onOpenCommission: () -> Unit,
     onOpenCompare: () -> Unit,
     onOpenCalendar: () -> Unit,
-    onOpenBackup: () -> Unit
+    onOpenBackup: () -> Unit,
+    onOpenFollowUps: () -> Unit,
+    onOpenContracts: () -> Unit,
+    onOpenMatches: () -> Unit
 ) {
     var showPinDialog by remember { mutableStateOf(false) }
     val pending = reminders.count { !it.isCompleted }
@@ -102,6 +105,27 @@ fun MoreScreen(
         MoreToolRow(Icons.Rounded.CalendarMonth, "تقویم بازدید و یادآور", "${PersianUtils.toPersianDigits(pending.toString())} یادآور در انتظار", MelkProColors.Success, onOpenCalendar)
         MoreToolRow(Icons.Rounded.CompareArrows, "مقایسه هوشمند املاک", "مقایسه قیمت، متراژ و ارزش هر متر تا ۳ ملک", MelkProColors.Gold, onOpenCompare)
         MoreToolRow(Icons.Rounded.Backup, "پشتیبان‌گیری از داده‌ها", "ذخیره فایل JSON کامل در پوشه Downloads", MelkProColors.PrimaryDark, onOpenBackup)
+        MoreToolRow(
+            Icons.Rounded.Person,
+            "پیگیری‌های عقب‌افتاده",
+            "پیگیری مشتریان با وضعیت در انتظار",
+            MelkProColors.HeartRed,
+            onOpenFollowUps
+        )
+        MoreToolRow(
+            Icons.Rounded.Description,
+            "قراردادها",
+            "مدیریت قراردادها و وضعیت امضا/بستن",
+            MelkProColors.Gold,
+            onOpenContracts
+        )
+        MoreToolRow(
+            Icons.Rounded.Palette,
+            "تطبیق ملک و مشتری",
+            "محاسبه و ذخیره تطبیق‌های محلی",
+            MelkProColors.Success,
+            onOpenMatches
+        )
         MoreToolRow(
             Icons.Rounded.Lock,
             if (isPinEnabled) "قفل امنیتی فعال (PIN)" else "فعال‌سازی قفل امنیتی (PIN)",
