@@ -18,7 +18,7 @@ import com.melkpro.app.core.session.ActiveSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -39,13 +39,12 @@ class BackupViewModel @Inject constructor(
 
     suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
         val agency = session.agencyId
-        val props = propertyDao.observeProperties(agency)
-            .let { flow -> kotlinx.coroutines.flow.first(flow) }
-        val customers = kotlinx.coroutines.flow.first(customerDao.observeCustomers(agency))
-        val requirements = kotlinx.coroutines.flow.first(requirementDao.observeRequirements(agency))
-        val transactions = kotlinx.coroutines.flow.first(transactionDao.observeTransactions(agency))
-        val reminders = kotlinx.coroutines.flow.first(reminderDao.observeReminders(agency))
-        val visits = kotlinx.coroutines.flow.first(visitDao.observeVisits(agency))
+        val props = propertyDao.observeProperties(agency).first()
+        val customers = customerDao.observeCustomers(agency).first()
+        val requirements = requirementDao.observeRequirements(agency).first()
+        val transactions = transactionDao.observeTransactions(agency).first()
+        val reminders = reminderDao.observeReminders(agency).first()
+        val visits = visitDao.observeVisits(agency).first()
 
         val json = buildString {
             append("{\n")
