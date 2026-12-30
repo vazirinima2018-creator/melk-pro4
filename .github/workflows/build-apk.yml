@@ -20,7 +20,15 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Build Debug APKs (Split ABI + Universal)
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace 2>&1 | tee build.log || {
+            echo "### خطای بیلد" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 100 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
       - name: Upload 64-bit APK (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
