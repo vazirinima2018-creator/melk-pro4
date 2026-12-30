@@ -13,8 +13,14 @@ interface PropertyDao {
     @Query("SELECT * FROM properties WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY createdAt DESC")
     fun observeProperties(agencyId: String): Flow<List<PropertyEntity>>
 
+    @Query("SELECT COUNT(*) FROM properties WHERE agencyId = :agencyId AND deletedAt IS NULL")
+    suspend fun countActive(agencyId: String): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(property: PropertyEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(properties: List<PropertyEntity>)
 
     @Query("UPDATE properties SET isFavorite = :fav, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
     suspend fun setFavorite(id: String, agencyId: String, fav: Boolean, now: Long)

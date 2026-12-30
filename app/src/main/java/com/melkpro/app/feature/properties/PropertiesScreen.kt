@@ -37,6 +37,11 @@ fun PropertiesScreen(
 ) {
     val filters = listOf("همه", "آپارتمان", "ویلا", "پنت‌هاوس", "اداری")
     var selectedFilter by remember { mutableStateOf("همه") }
+    val visibleProperties = if (selectedFilter == "همه") {
+        properties
+    } else {
+        properties.filter { it.propertyType == selectedFilter }
+    }
 
     Column(
         modifier = Modifier
@@ -86,13 +91,23 @@ fun PropertiesScreen(
         }
 
         Spacer(Modifier.height(14.dp))
+        if (visibleProperties.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    "ملکی برای نمایش وجود ندارد",
+                    color = MelkProColors.TextSecondary,
+                    fontSize = 14.sp
+                )
+            }
+            return@Column
+        }
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(2),
             verticalItemSpacing = 12.dp,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            items(properties, key = { it.id }) { prop ->
+            items(visibleProperties, key = { it.id }) { prop ->
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MelkProColors.Surface,

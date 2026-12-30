@@ -2,15 +2,25 @@
 
 این پروژه کاملاً آفلاین (Offline-First) و بدون نیاز به اینترنت طراحی شده است.
 
+## قابلیت‌های فعال (نسخه 1.0.1)
+- **تب املاک**: نمایش لیست املاک از دیتابیس محلی Room، فیلتر بر اساس نوع ملک، کلیک برای مشاهده جزئیات،
+  علامت علاقه‌مندی (قلب)، ثبت ملک جدید از طریق فرم «＋ ملک جدید»، و ثبت درخواست بازدید.
+- **داده نمونه**: در اولین اجرا، ۳ ملک نمونه برای آشنایی با اپ ایجاد می‌شود؛ تمام تغییرات روی گوشی باقی می‌ماند.
+- **ساختار آماده**: ۲۱ جدول دیتابیس (Multi-Agency Isolation + Soft Delete + Versioning)، ماژول امنیت،
+  RBAC و یادآورها برای مراحل بعدی ارتقا آماده‌اند.
+- تب‌های «مشتریان»، «تراکنش‌ها» و «بیشتر» در مراحل بعدی فعال می‌شوند.
+
 ## مشخصات فنی
-- زبان: Kotlin 2.0.20
+- زبان: Kotlin 2.0.20 / JDK 17
 - رابط کاربری: Jetpack Compose + Material 3 (RTL کامل)
-- دیتابیس محلی: Room / SQLite (۲۱ جدول با Multi-Agency Isolation و Soft Delete)
-- امنیت: PBKDF2WithHmacSHA256 (120,000 تکرار) + Android Keystore AES-256-GCM
-- بیلد خودکار APK: گیت‌هاب اکشنز (.github/workflows/build-apk.yml) با خروجی Split ABI + Universal APK
+- دیتابیس محلی: Room / SQLite + Hilt + Coroutines Flow
+- بیلد خودکار APK: گیت‌هاب اکشنز (`.github/workflows/build-apk.yml`) با خروجی Split ABI + Universal APK
+  - `app-arm64-v8a-debug.apk` → ۶۴ بیتی
+  - `app-armeabi-v7a-debug.apk` → ۳۲ بیتی
+  - `app-universal-debug.apk` → همه معماری‌ها
 
 ## نحوه دریافت فایل APK
-1. این پوشه را در یک مخزن (Repository) در GitHub آپلود/پوش کنید.
-2. وارد تب **Actions** شوید؛ ورک‌فلو `Build MELK PRO APK` به‌صورت خودکار اجرا می‌شود.
-3. پس از پایان بیلد، فایل‌های APK آماده نصب (Universal و Split ABI) را از بخش **Artifacts** دانلود و روی گوشی اندروید نصب کنید.
-4. یا پروژه را مستقیماً در **Android Studio (JDK 17)** باز کرده و `Build > Build APK(s)` را بزنید.
+1. هر بار پوش به مخزن گیت‌هاب، ورک‌فلو `Build MELK PRO APK` به‌صورت خودکار اجرا می‌شود.
+2. وارد تب **Actions** شوید؛ پس از اتمام (علامت سبز)، از بخش **Artifacts → `melkpro-apks`** فایل‌ها را دانلود کنید.
+3. فایل مناسب معماری گوشی خود (معمولاً `arm64-v8a`) را نصب کنید.
+4. یا پروژه را در **Android Studio (JDK 17 + Android SDK 34)** باز کرده و `Build > Build APK(s)` را اجرا کنید.

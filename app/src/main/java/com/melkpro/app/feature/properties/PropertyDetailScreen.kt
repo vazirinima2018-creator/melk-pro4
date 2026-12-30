@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
@@ -26,8 +27,10 @@ import com.melkpro.app.core.design.MelkProColors
 fun PropertyDetailScreen(
     property: PropertyEntity,
     agencyName: String,
+    onBack: () -> Unit,
     onScheduleVisit: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    visitMessage: String? = null
 ) {
     Scaffold(
         containerColor = MelkProColors.Background,
@@ -51,6 +54,31 @@ fun PropertyDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.Surface)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("جزئیات ملک", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+            }
+            Spacer(Modifier.height(12.dp))
+            if (visitMessage != null) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MelkProColors.PrimaryLight,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                ) {
+                    Text(
+                        visitMessage,
+                        color = MelkProColors.PrimaryDark,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
