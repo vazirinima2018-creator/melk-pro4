@@ -29,6 +29,81 @@ interface PropertyDao {
     suspend fun softDelete(id: String, agencyId: String, now: Long)
 }
 
+@Dao
+interface CustomerDao {
+    @Query("SELECT * FROM customers WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY createdAt DESC")
+    fun observeCustomers(agencyId: String): Flow<List<CustomerEntity>>
+
+    @Query("SELECT COUNT(*) FROM customers WHERE agencyId = :agencyId AND deletedAt IS NULL")
+    suspend fun countActive(agencyId: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(customer: CustomerEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(customers: List<CustomerEntity>)
+
+    @Query("UPDATE customers SET deletedAt = :now, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
+    suspend fun softDelete(id: String, agencyId: String, now: Long)
+}
+
+@Dao
+interface CustomerRequirementDao {
+    @Query("SELECT * FROM customer_requirements WHERE agencyId = :agencyId AND deletedAt IS NULL")
+    fun observeRequirements(agencyId: String): Flow<List<CustomerRequirementEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(requirement: CustomerRequirementEntity)
+}
+
+@Dao
+interface TransactionDao {
+    @Query("SELECT * FROM transactions WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY occurredAt DESC")
+    fun observeTransactions(agencyId: String): Flow<List<TransactionEntity>>
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE agencyId = :agencyId AND deletedAt IS NULL")
+    suspend fun countActive(agencyId: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(transaction: TransactionEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(transactions: List<TransactionEntity>)
+
+    @Query("UPDATE transactions SET deletedAt = :now, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
+    suspend fun softDelete(id: String, agencyId: String, now: Long)
+}
+
+@Dao
+interface ReminderDao {
+    @Query("SELECT * FROM reminders WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY remindAt ASC")
+    fun observeReminders(agencyId: String): Flow<List<ReminderEntity>>
+
+    @Query("SELECT COUNT(*) FROM reminders WHERE agencyId = :agencyId AND deletedAt IS NULL")
+    suspend fun countActive(agencyId: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(reminder: ReminderEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(reminders: List<ReminderEntity>)
+
+    @Query("UPDATE reminders SET isCompleted = :completed, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
+    suspend fun setCompleted(id: String, agencyId: String, completed: Boolean, now: Long)
+
+    @Query("UPDATE reminders SET deletedAt = :now, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
+    suspend fun softDelete(id: String, agencyId: String, now: Long)
+}
+
+@Dao
+interface VisitDao {
+    @Query("SELECT * FROM visits WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY scheduledAt DESC")
+    fun observeVisits(agencyId: String): Flow<List<VisitEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(visit: VisitEntity)
+}
+
 @Database(
     entities = [
         AgencyEntity::class, RoleEntity::class, PermissionEntity::class, UserEntity::class, DeviceEntity::class,
@@ -43,4 +118,9 @@ interface PropertyDao {
 )
 abstract class MelkProDatabase : RoomDatabase() {
     abstract fun propertyDao(): PropertyDao
+    abstract fun customerDao(): CustomerDao
+    abstract fun customerRequirementDao(): CustomerRequirementDao
+    abstract fun transactionDao(): TransactionDao
+    abstract fun reminderDao(): ReminderDao
+    abstract fun visitDao(): VisitDao
 }

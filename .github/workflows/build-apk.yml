@@ -21,8 +21,24 @@ jobs:
           gradle-version: '8.7'
       - name: Build Debug APKs (Split ABI + Universal)
         run: gradle assembleDebug --stacktrace
-      - name: Upload APK Artifacts
+      - name: Upload 64-bit APK (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
-          name: melkpro-apks
-          path: app/build/outputs/apk/**/*.apk
+          name: melkpro-arm64-v8a
+          path: app/build/outputs/apk/**/*arm64-v8a*.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload 32-bit APK (armeabi-v7a)
+        uses: actions/upload-artifact@v4
+        with:
+          name: melkpro-armeabi-v7a
+          path: app/build/outputs/apk/**/*armeabi-v7a*.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Universal APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: melkpro-universal
+          path: app/build/outputs/apk/**/*universal*.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -6,7 +6,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -14,23 +13,43 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.melkpro.app.core.design.MelkProColors
+import com.melkpro.app.feature.customers.AddCustomerScreen
+import com.melkpro.app.feature.customers.CustomerDetailScreen
+import com.melkpro.app.feature.customers.CustomerViewModel
+import com.melkpro.app.feature.customers.CustomersScreen
+import com.melkpro.app.feature.home.HomeScreen
+import com.melkpro.app.feature.more.MoreScreen
+import com.melkpro.app.feature.more.ReminderViewModel
 import com.melkpro.app.feature.properties.AddPropertyScreen
 import com.melkpro.app.feature.properties.PropertiesScreen
 import com.melkpro.app.feature.properties.PropertyDetailScreen
 import com.melkpro.app.feature.properties.PropertyViewModel
+import com.melkpro.app.feature.transactions.TransactionViewModel
+import com.melkpro.app.feature.transactions.TransactionsScreen
 
 @Composable
 fun AppNavigation() {
-    val vm: PropertyViewModel = hiltViewModel()
-    val properties by vm.properties.collectAsState()
+    val propertyVm: PropertyViewModel = hiltViewModel()
+    val customerVm: CustomerViewModel = hiltViewModel()
+    val transactionVm: TransactionViewModel = hiltViewModel()
+    val reminderVm: ReminderViewModel = hiltViewModel()
 
-    var currentTab by remember { mutableIntStateOf(1) }
+    val properties by propertyVm.properties.collectAsState()
+    val customers by customerVm.customers.collectAsState()
+    val requirements by customerVm.requirements.collectAsState()
+    val transactions by transactionVm.transactions.collectAsState()
+    val reminders by reminderVm.reminders.collectAsState()
+
+    var currentTab by remember { mutableIntStateOf(0) }
     var selectedPropertyId by remember { mutableStateOf<String?>(null) }
-    var showAddForm by remember { mutableStateOf(false) }
+    var selectedCustomerId by remember { mutableStateOf<String?>(null) }
+    var showAddProperty by remember { mutableStateOf(false) }
+    var showAddCustomer by remember { mutableStateOf(false) }
     var visitMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
 
     val selectedProperty = properties.firstOrNull { it.id == selectedPropertyId }
+    val selectedCustomer = customers.firstOrNull { it.id == selectedCustomerId }
 
     when {
         selectedProperty != null -> {
@@ -39,21 +58,59 @@ fun AppNavigation() {
                 agencyName = "ملک پرو",
                 onBack = { selectedPropertyId = null },
                 onScheduleVisit = {
-                    visitMessage = "درخواست بازدید برای «${selectedProperty.title}» ثبت شد"
+                    propertyVm.scheduleVisit(selectedProperty)
+                    visitMessage = "بازدید و یادآور برای «${selectedProperty.title}» ثبت شد"
                 },
-                onToggleFavorite = { vm.toggleFavorite(selectedProperty) },
+                onToggleFavorite = { propertyVm.toggleFavorite(selectedProperty) },
                 visitMessage = visitMessage
             )
         }
 
-        showAddForm -> {
+        selectedCustomer != null -> {
+            val req = requirements.lastOrNull { it.customerId == selectedCustomer.id }
+            val matching = properties.filter { prop ->
+                val typeOk = req == null || req.propertyType == prop.propertyType
+                val dealOk = req == null || req.dealType == prop.dealType
+                val priceOk = req == null || req.maxPriceToman <= 0L || prop.priceToman <= req.maxPriceToman
+                val areaOk = req == null || req.minAreaSqm <= 0 || prop.areaSqm >= req.minAreaSqm
+                val bedOk = req == null || req.minBedrooms <= 0 || prop.bedrooms >= req.minBedrooms
+                val districtOk = req == null || req.preferredDistrict.isBlank() ||
+                    prop.district.contains(req.preferredDistrict, ignoreCase = true)
+                typeOk && dealOk && priceOk && areaOk && bedOk && districtOk
+            }
+            CustomerDetailScreen(
+                customer = selectedCustomer,
+                requirement = req,
+                matchingProperties = matching,
+                onBack = { selectedCustomerId = null },
+                onDelete = {
+                    customerVm.softDelete(selectedCustomer)
+                    selectedCustomerId = null
+                    infoMessage = "مشتری حذف شد"
+                }
+            )
+        }
+
+        showAddProperty -> {
             AddPropertyScreen(
-                onBack = { showAddForm = false },
+                onBack = { showAddProperty = false },
                 onSave = { input ->
-                    vm.addProperty(input)
-                    showAddForm = false
+                    propertyVm.addProperty(input)
+                    showAddProperty = false
                     currentTab = 1
                     infoMessage = "ملک «${input.title}» ذخیره شد"
+                }
+            )
+        }
+
+        showAddCustomer -> {
+            AddCustomerScreen(
+                onBack = { showAddCustomer = false },
+                onSave = { input ->
+                    customerVm.addCustomer(input)
+                    showAddCustomer = false
+                    currentTab = 2
+                    infoMessage = "مشتری «${input.fullName}» ذخیره شد"
                 }
             )
         }
@@ -78,11 +135,7 @@ fun AppNavigation() {
                     }
                 }
             ) { padding ->
-                Column(
-                    modifier = Modifier
-                        .padding(padding)
-                        .fillMaxSize()
-                ) {
+                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
                     if (infoMessage != null) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -101,21 +154,19 @@ fun AppNavigation() {
                     }
 
                     when (currentTab) {
+                        0 -> HomeScreen(
+                            propertyCount = properties.size,
+                            customerCount = customers.size,
+                            transactionCount = transactions.size,
+                            reminderCount = reminders.count { !it.isCompleted },
+                            onOpenProperties = { currentTab = 1 },
+                            onOpenCustomers = { currentTab = 2 },
+                            onOpenTransactions = { currentTab = 3 },
+                            onOpenMore = { currentTab = 4 }
+                        )
+
                         1 -> {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                Button(
-                                    onClick = { showAddForm = true },
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = MelkProColors.PrimaryGreen)
-                                ) {
-                                    Text("＋ ملک جدید", color = Color.White, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
+                            AddButtonRow(label = "＋ ملک جدید") { showAddProperty = true }
                             PropertiesScreen(
                                 properties = properties,
                                 onBack = { currentTab = 0 },
@@ -123,18 +174,43 @@ fun AppNavigation() {
                                     visitMessage = null
                                     selectedPropertyId = it.id
                                 },
-                                onToggleFavorite = { vm.toggleFavorite(it) }
+                                onToggleFavorite = { propertyVm.toggleFavorite(it) }
                             )
                         }
 
-                        0 -> PlaceholderTab(
-                            title = "خانه",
-                            description = "تعداد املاک ثبت‌شده: ${properties.size}\nپشتیبانی آفلاین فعال است"
+                        2 -> {
+                            AddButtonRow(label = "＋ مشتری جدید") { showAddCustomer = true }
+                            CustomersScreen(
+                                customers = customers,
+                                requirements = requirements,
+                                onBack = { currentTab = 0 },
+                                onSelectCustomer = { selectedCustomerId = it.id },
+                                onShowAdd = { showAddCustomer = true },
+                                onDelete = { customerVm.softDelete(it) }
+                            )
+                        }
+
+                        3 -> TransactionsScreen(
+                            transactions = transactions,
+                            onBack = { currentTab = 0 },
+                            onAdd = { title, type, amount ->
+                                transactionVm.addTransaction(title, type, amount)
+                                infoMessage = "تراکنش ثبت شد"
+                            },
+                            onDelete = { transactionVm.softDelete(it) }
                         )
 
-                        else -> PlaceholderTab(
-                            title = tabs[currentTab],
-                            description = "این بخش در مرحله بعدی ارتقا فعال خواهد شد"
+                        4 -> MoreScreen(
+                            reminders = reminders,
+                            propertyCount = properties.size,
+                            customerCount = customers.size,
+                            onBack = { currentTab = 0 },
+                            onAddReminder = { title, at ->
+                                reminderVm.addReminder(title, at)
+                                infoMessage = "یادآور ثبت شد"
+                            },
+                            onToggleReminder = { reminder, done -> reminderVm.setCompleted(reminder, done) },
+                            onDeleteReminder = { reminderVm.softDelete(it) }
                         )
                     }
                 }
@@ -144,32 +220,15 @@ fun AppNavigation() {
 }
 
 @Composable
-private fun PlaceholderTab(title: String, description: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MelkProColors.Background)
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
+private fun AddButtonRow(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
     ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MelkProColors.Surface,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    description,
-                    fontSize = 14.sp,
-                    color = MelkProColors.TextSecondary,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-            }
-        }
+        Button(
+            onClick = onClick,
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MelkProColors.PrimaryGreen)
+        ) { Text(label, color = Color.White, fontWeight = FontWeight.SemiBold) }
     }
 }

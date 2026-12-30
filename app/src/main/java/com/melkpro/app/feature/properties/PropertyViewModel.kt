@@ -4,7 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.melkpro.app.core.database.PropertyDao
 import com.melkpro.app.core.database.PropertyEntity
+import com.melkpro.app.core.database.ReminderDao
+import com.melkpro.app.core.database.ReminderEntity
+import com.melkpro.app.core.database.VisitDao
+import com.melkpro.app.core.database.VisitEntity
 import com.melkpro.app.core.session.ActiveSession
+import com.melkpro.app.core.session.SeedStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,16 +20,21 @@ import javax.inject.Inject
 @HiltViewModel
 class PropertyViewModel @Inject constructor(
     private val dao: PropertyDao,
-    private val session: ActiveSession
+    private val visitDao: VisitDao,
+    private val reminderDao: ReminderDao,
+    private val session: ActiveSession,
+    seedStore: SeedStore
 ) : ViewModel() {
 
     val properties: StateFlow<List<PropertyEntity>> = dao.observeProperties(session.agencyId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
-        viewModelScope.launch {
-            if (dao.countActive(session.agencyId) == 0) {
-                dao.upsertAll(sampleProperties(System.currentTimeMillis()))
+        seedStore.seedOnce("properties") {
+            viewModelScope.launch {
+                if (dao.countActive(session.agencyId) == 0) {
+                    dao.upsertAll(sampleProperties(System.currentTimeMillis()))
+                }
             }
         }
     }
@@ -38,6 +48,37 @@ class PropertyViewModel @Inject constructor(
     fun softDelete(property: PropertyEntity) {
         viewModelScope.launch {
             dao.softDelete(property.id, session.agencyId, System.currentTimeMillis())
+        }
+    }
+
+    /** Registers a real visit record and a matching reminder in the local database. */
+    fun scheduleVisit(property: PropertyEntity) {
+        val now = System.currentTimeMillis()
+        val visitAt = now + 86_400_000L
+        viewModelScope.launch {
+            visitDao.upsert(
+                VisitEntity(
+                    agencyId = session.agencyId,
+                    propertyId = property.id,
+                    customerId = "walk-in",
+                    consultantId = session.userId,
+                    scheduledAt = visitAt,
+                    createdAt = now,
+                    updatedAt = now,
+                    createdBy = session.userId
+                )
+            )
+            reminderDao.upsert(
+                ReminderEntity(
+                    agencyId = session.agencyId,
+                    userId = session.userId,
+                    title = "بازدید: ${property.title}",
+                    remindAt = visitAt,
+                    createdAt = now,
+                    updatedAt = now,
+                    createdBy = session.userId
+                )
+            )
         }
     }
 

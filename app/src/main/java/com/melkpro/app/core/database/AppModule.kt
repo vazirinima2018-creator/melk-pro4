@@ -22,6 +22,10 @@ object AppModule {
             "melkpro_local.db"
         ).fallbackToDestructiveMigration().build()
 
-    @Provides
-    fun providePropertyDao(database: MelkProDatabase): PropertyDao = database.propertyDao()
+    @Provides fun providePropertyDao(db: MelkProDatabase): PropertyDao = db.propertyDao()
+    @Provides fun provideCustomerDao(db: MelkProDatabase): CustomerDao = db.customerDao()
+    @Provides fun provideCustomerRequirementDao(db: MelkProDatabase): CustomerRequirementDao = db.customerRequirementDao()
+    @Provides fun provideTransactionDao(db: MelkProDatabase): TransactionDao = db.transactionDao()
+    @Provides fun provideReminderDao(db: MelkProDatabase): ReminderDao = db.reminderDao()
+    @Provides fun provideVisitDao(db: MelkProDatabase): VisitDao = db.visitDao()
 }
