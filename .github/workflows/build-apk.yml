@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Set up JDK 17
@@ -31,14 +33,15 @@ jobs:
           }
       - name: Publish build log on failure
         if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B build-diagnostics
           cp build.log build-error.log
           git add -f build-error.log
           git commit -m "Build failure log"
-          git push -f origin build-diagnostics
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/build-diagnostics
       - name: Upload 64-bit APK (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
