@@ -151,7 +151,7 @@ interface BackupMetadataDao {
 
 @Dao
 interface SyncOperationDao {
-    @Query("SELECT * FROM sync_operations WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY createdAt DESC")
+    @Query("SELECT * FROM sync_operations WHERE agencyId = :agencyId ORDER BY createdAt DESC")
     fun observeSyncOperations(agencyId: String): Flow<List<SyncOperationEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
