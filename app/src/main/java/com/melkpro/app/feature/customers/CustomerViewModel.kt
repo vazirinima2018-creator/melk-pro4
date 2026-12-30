@@ -103,6 +103,7 @@ class CustomerViewModel @Inject constructor(
                     customerType = input.customerType,
                     budgetMaxToman = input.budgetMaxToman,
                     notes = input.notes.trim(),
+                    stage = "NEW",
                     createdAt = now,
                     updatedAt = now,
                     createdBy = session.userId
@@ -123,6 +124,12 @@ class CustomerViewModel @Inject constructor(
                     createdBy = session.userId
                 )
             )
+        }
+    }
+
+    fun setStage(customer: CustomerEntity, stage: String) {
+        viewModelScope.launch {
+            customerDao.setStage(customer.id, session.agencyId, stage, System.currentTimeMillis())
         }
     }
 

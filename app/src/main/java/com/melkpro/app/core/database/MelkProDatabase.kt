@@ -6,6 +6,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -45,6 +47,9 @@ interface CustomerDao {
 
     @Query("UPDATE customers SET deletedAt = :now, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
     suspend fun softDelete(id: String, agencyId: String, now: Long)
+
+    @Query("UPDATE customers SET stage = :stage, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
+    suspend fun setStage(id: String, agencyId: String, stage: String, now: Long)
 }
 
 @Dao
@@ -113,10 +118,17 @@ interface VisitDao {
         ContractEntity::class, TransactionEntity::class, CommissionEntity::class, PaymentEntity::class,
         ReminderEntity::class, AuditLogEntity::class, BackupMetadataEntity::class, SyncOperationEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class MelkProDatabase : RoomDatabase() {
+    companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE customers ADD COLUMN stage TEXT NOT NULL DEFAULT 'NEW'")
+            }
+        }
+    }
     abstract fun propertyDao(): PropertyDao
     abstract fun customerDao(): CustomerDao
     abstract fun customerRequirementDao(): CustomerRequirementDao

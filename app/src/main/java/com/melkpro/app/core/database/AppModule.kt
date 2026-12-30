@@ -20,7 +20,8 @@ object AppModule {
             context,
             MelkProDatabase::class.java,
             "melkpro_local.db"
-        ).fallbackToDestructiveMigration().build()
+        ).addMigrations(MelkProDatabase.MIGRATION_1_2)
+            .fallbackToDestructiveMigration().build()
 
     @Provides fun providePropertyDao(db: MelkProDatabase): PropertyDao = db.propertyDao()
     @Provides fun provideCustomerDao(db: MelkProDatabase): CustomerDao = db.customerDao()

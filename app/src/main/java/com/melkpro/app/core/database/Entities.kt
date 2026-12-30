@@ -141,6 +141,7 @@ data class CustomerEntity(
     val customerType: String,
     val budgetMaxToman: Long,
     val notes: String = "",
+    val stage: String = "NEW",
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,

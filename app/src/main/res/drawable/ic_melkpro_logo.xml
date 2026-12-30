@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Unique MELK PRO mark: stylized roof + key/door + check -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,20 L20,48 L20,84 L44,84 L44,60 L64,60 L64,84 L88,84 L88,48 Z" />
+    <path
+        android:fillColor="#436849"
+        android:pathData="M54,32 L29,53 L29,76 L37,76 L37,54 L54,40 L71,54 L71,76 L79,76 L79,53 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,72 L52,79 L66,64 L71,69 L52,88 L40,77 Z" />
+</vector>

@@ -1,113 +1,147 @@
 package com.melkpro.app.feature.more
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melkpro.app.core.common.PersianUtils
 import com.melkpro.app.core.database.ReminderEntity
-import com.melkpro.app.core.design.MelkProColors
+import com.melkpro.app.core.design.*
 import com.melkpro.app.domain.permission.RbacPolicy
 import com.melkpro.app.domain.permission.RoleCode
 
 @Composable
 fun MoreScreen(
+    isDark: Boolean,
+    onToggleTheme: () -> Unit,
+    isPinEnabled: Boolean,
+    onEnablePin: (String) -> Unit,
+    onVerifyPin: (String) -> Boolean,
+    onDisablePin: () -> Unit,
     reminders: List<ReminderEntity>,
     propertyCount: Int,
     customerCount: Int,
     onBack: () -> Unit,
-    onAddReminder: (String, Long) -> Unit,
-    onToggleReminder: (ReminderEntity, Boolean) -> Unit,
-    onDeleteReminder: (ReminderEntity) -> Unit
+    onOpenCommission: () -> Unit,
+    onOpenCompare: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    onOpenBackup: () -> Unit
 ) {
-    var showAdd by remember { mutableStateOf(false) }
-    val pending = reminders.filter { !it.isCompleted }
+    var showPinDialog by remember { mutableStateOf(false) }
+    val pending = reminders.count { !it.isCompleted }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MelkProColors.Background)
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
     ) {
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(
                 onClick = onBack,
                 modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.Surface)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "بازگشت", tint = MelkProColors.TextPrimary)
             }
-            Spacer(Modifier.width(12.dp))
-            Text("بیشتر", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+            Spacer(Modifier.width(10.dp))
+            Text("بیشتر و تنظیمات", fontSize = 18.sp, fontWeight = FontWeight.Black, color = MelkProColors.TextPrimary, modifier = Modifier.weight(1f))
+            DayNightToggle(isDark = isDark, onToggle = onToggleTheme)
         }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = { showAdd = true },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MelkProColors.PrimaryGreen)
-            ) { Text("＋ یادآور جدید", color = Color.White) }
-        }
-        Spacer(Modifier.height(12.dp))
-        Text("یادآورها (${pending.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(16.dp))
 
-        if (reminders.isEmpty()) {
-            Text("یادآوری ثبت نشده است", fontSize = 13.sp, color = MelkProColors.TextSecondary)
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f)
+        // Day / Night switch card
+        MelkCard {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onToggleTheme).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                items(reminders, key = { it.id }) { reminder ->
-                    Surface(shape = RoundedCornerShape(14.dp), color = MelkProColors.Surface, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = reminder.isCompleted,
-                                onCheckedChange = { onToggleReminder(reminder, it) }
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    reminder.title,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (reminder.isCompleted) FontWeight.Normal else FontWeight.SemiBold,
-                                    color = if (reminder.isCompleted) MelkProColors.TextSecondary else MelkProColors.TextPrimary
-                                )
-                                Text(
-                                    PersianUtils.formatJalaliDate(reminder.remindAt),
-                                    fontSize = 12.sp, color = MelkProColors.TextSecondary
-                                )
-                            }
-                            IconButton(onClick = { onDeleteReminder(reminder) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "حذف یادآور", tint = MelkProColors.TextSecondary)
-                            }
-                        }
-                    }
+                Box(
+                    modifier = Modifier.size(46.dp).clip(CircleShape).background(MelkProColors.PrimaryLight),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        if (isDark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                        contentDescription = null,
+                        tint = MelkProColors.PrimaryGreen,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
-                item { Spacer(Modifier.height(14.dp)) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("حالت شب و روز", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+                    Text(
+                        if (isDark) "حالت شب فعال است • برای روز کلیک کنید" else "حالت روز فعال است • برای شب کلیک کنید",
+                        fontSize = 12.sp, color = MelkProColors.TextSecondary
+                    )
+                }
+                Switch(checked = isDark, onCheckedChange = { onToggleTheme() })
             }
         }
+        Spacer(Modifier.height(16.dp))
 
-        Surface(shape = RoundedCornerShape(18.dp), color = MelkProColors.Surface, modifier = Modifier.fillMaxWidth()) {
+        SectionHeader("ابزارهای تخصصی", "همه قابلیت‌ها آفلاین کار می‌کنند")
+        Spacer(Modifier.height(8.dp))
+        MoreToolRow(Icons.Rounded.Calculate, "ماشین حساب کمیسیون ۱۴۰۵", "تعرفه رسمی خرید، فروش، رهن و اجاره + مالیات", MelkProColors.PrimaryGreen, onOpenCommission)
+        MoreToolRow(Icons.Rounded.CalendarMonth, "تقویم بازدید و یادآور", "${PersianUtils.toPersianDigits(pending.toString())} یادآور در انتظار", MelkProColors.Success, onOpenCalendar)
+        MoreToolRow(Icons.Rounded.CompareArrows, "مقایسه هوشمند املاک", "مقایسه قیمت، متراژ و ارزش هر متر تا ۳ ملک", MelkProColors.Gold, onOpenCompare)
+        MoreToolRow(Icons.Rounded.Backup, "پشتیبان‌گیری از داده‌ها", "ذخیره فایل JSON کامل در پوشه Downloads", MelkProColors.PrimaryDark, onOpenBackup)
+        MoreToolRow(
+            Icons.Rounded.Lock,
+            if (isPinEnabled) "قفل امنیتی فعال (PIN)" else "فعال‌سازی قفل امنیتی (PIN)",
+            "محافظت از داده‌های بنگاه با رمز ۴ رقمی",
+            MelkProColors.HeartRed,
+            { showPinDialog = true }
+        )
+        Spacer(Modifier.height(16.dp))
+
+        MelkCard {
+            Column(Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PremiumBadge("تعرفه رسمی ۱۴۰۵")
+                    Spacer(Modifier.width(8.dp))
+                    Text("جدول حق کمیسیون", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+                }
+                Spacer(Modifier.height(12.dp))
+                TariffLine("خرید و فروش", "۰٫۵٪ از مبلغ معامله از هر طرف")
+                TariffLine("رهن و اجاره", "۲۵٪ اجاره ماهانه از هر طرف")
+                TariffLine("رهن کامل", "۰٫۵٪ از مبلغ رهن از هر طرف")
+                TariffLine("تمدید اجاره", "۱۲٫۵٪ اجاره ماهانه از هر طرف")
+                TariffLine("مالیات ارزش افزوده", "۱۰٪ بر حق کمیسیون هر طرف")
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "برای محاسبه دقیق مبلغ به تومان، از «ماشین حساب کمیسیون ۱۴۰۵» استفاده کنید.",
+                    fontSize = 11.sp, color = MelkProColors.TextSecondary, lineHeight = 18.sp
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        MelkCard {
             Column(Modifier.padding(16.dp)) {
                 Text("درباره ملک پرو", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
                 Spacer(Modifier.height(8.dp))
-                Text("نسخه ۱٫۰٫۲  •  کاملاً آفلاین", fontSize = 12.sp, color = MelkProColors.TextSecondary)
-                Text("املاک ثبت‌شده: ${PersianUtils.toPersianDigits(propertyCount.toString())}  •  مشتریان: ${PersianUtils.toPersianDigits(customerCount.toString())}", fontSize = 12.sp, color = MelkProColors.TextSecondary)
+                Text("نسخه ۱٫۰٫۳  •  کاملاً آفلاین  •  سال ۱۴۰۵", fontSize = 12.sp, color = MelkProColors.TextSecondary)
+                Text(
+                    "املاک: ${PersianUtils.toPersianDigits(propertyCount.toString())}  •  مشتریان: ${PersianUtils.toPersianDigits(customerCount.toString())}  •  یادآورها: ${PersianUtils.toPersianDigits(pending.toString())}",
+                    fontSize = 12.sp, color = MelkProColors.TextSecondary
+                )
                 Text("نقش فعال: ${RoleCode.OWNER.titleFa}", fontSize = 12.sp, color = MelkProColors.TextSecondary)
                 Text(
                     "ثبت ملک و مشتری: ${if (RbacPolicy.can(RoleCode.OWNER, "properties:write")) "فعال" else "غیرفعال"}",
@@ -118,46 +152,90 @@ fun MoreScreen(
         Spacer(Modifier.height(24.dp))
     }
 
-    if (showAdd) {
-        AddReminderDialog(
-            onDismiss = { showAdd = false },
-            onConfirm = { title, days ->
-                onAddReminder(title, System.currentTimeMillis() + days * 86_400_000L)
-                showAdd = false
+    if (showPinDialog) {
+        PinDialog(
+            isPinEnabled = isPinEnabled,
+            onDismiss = { showPinDialog = false },
+            onEnable = { pin ->
+                onEnablePin(pin)
+                showPinDialog = false
+            },
+            onVerify = onVerifyPin,
+            onDisable = {
+                onDisablePin()
+                showPinDialog = false
             }
         )
     }
 }
 
 @Composable
-private fun AddReminderDialog(
-    onDismiss: () -> Unit,
-    onConfirm: (String, Long) -> Unit
+private fun MoreToolRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    tint: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit
 ) {
-    var title by remember { mutableStateOf("") }
-    var days by remember { mutableStateOf(1L) }
+    MelkCard(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), onClick = onClick) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+                Text(subtitle, fontSize = 11.sp, color = MelkProColors.TextSecondary)
+            }
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = MelkProColors.TextSecondary)
+        }
+    }
+}
+
+@Composable
+private fun TariffLine(title: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MelkProColors.TextPrimary, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
+        Text(value, fontSize = 11.sp, color = MelkProColors.PrimaryDark, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun PinDialog(
+    isPinEnabled: Boolean,
+    onDismiss: () -> Unit,
+    onEnable: (String) -> Unit,
+    onVerify: (String) -> Boolean,
+    onDisable: () -> Unit
+) {
+    var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("ثبت یادآور") },
+        title = { Text(if (isPinEnabled) "غیرفعال‌سازی قفل" else "تنظیم رمز ۴ رقمی") },
         text = {
             Column {
-                OutlinedTextField(
-                    value = title, onValueChange = { title = it },
-                    label = { Text("عنوان یادآور *") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                Text(
+                    if (isPinEnabled) "رمز فعلی را وارد کنید" else "رمز ۴ رقمی دلخواه وارد کنید",
+                    fontSize = 12.sp, color = MelkProColors.TextSecondary
                 )
-                Spacer(Modifier.height(10.dp))
-                Text("زمان یادآوری", fontSize = 13.sp, color = MelkProColors.TextSecondary)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(1L, 2L, 7L).forEach { d ->
-                        FilterChip(
-                            selected = days == d,
-                            onClick = { days = d },
-                            label = { Text(if (d == 1L) "فردا" else if (d == 2L) "۲ روز بعد" else "۱ هفته بعد") }
-                        )
-                    }
-                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = pin,
+                    onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(4) },
+                    label = { Text("PIN") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 if (error != null) {
                     Spacer(Modifier.height(6.dp))
                     Text(error!!, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
@@ -166,12 +244,20 @@ private fun AddReminderDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                if (title.isBlank()) {
-                    error = "عنوان را وارد کنید"
+                if (pin.length != 4) {
+                    error = "رمز باید ۴ رقم باشد"
                     return@TextButton
                 }
-                onConfirm(title, days)
-            }) { Text("ذخیره") }
+                if (isPinEnabled) {
+                    if (!onVerify(pin)) {
+                        error = "رمز اشتباه است"
+                        return@TextButton
+                    }
+                    onDisable()
+                } else {
+                    onEnable(pin)
+                }
+            }) { Text("تأیید") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } }
     )

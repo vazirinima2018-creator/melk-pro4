@@ -31,6 +31,15 @@ import com.melkpro.app.core.design.MelkProColors
 private val customerTypes = listOf("همه", "خریدار", "مستأجر", "سرمایه‌گذار")
 private val dealTypes = listOf("فروش", "اجاره", "رهن")
 private val propertyTypes = listOf("آپارتمان", "ویلا", "پنت‌هاوس", "اداری")
+val customerStages = listOf(
+    "NEW" to "جدید",
+    "CONTACTED" to "تماس گرفته‌شده",
+    "VIEWING" to "بازدید",
+    "NEGOTIATION" to "مذاکره",
+    "CLOSED" to "منعقد شده"
+)
+
+fun stageLabel(code: String): String = customerStages.firstOrNull { it.first == code }?.second ?: "جدید"
 
 @Composable
 fun CustomersScreen(
@@ -138,6 +147,15 @@ fun CustomersScreen(
                                     if (req != null && req.preferredDistrict.isNotBlank()) "  •  ${req.preferredDistrict}" else "",
                                 fontSize = 12.sp, color = MelkProColors.PrimaryGreen
                             )
+                            Surface(shape = RoundedCornerShape(50), color = MelkProColors.PrimaryLight) {
+                                Text(
+                                    stageLabel(customer.stage),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MelkProColors.PrimaryDark,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                         IconButton(onClick = { onDelete(customer) }) {
                             Icon(Icons.Default.Delete, contentDescription = "حذف مشتری", tint = MelkProColors.TextSecondary)
@@ -262,7 +280,8 @@ fun CustomerDetailScreen(
     requirement: CustomerRequirementEntity?,
     matchingProperties: List<PropertyEntity>,
     onBack: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onSetStage: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -325,6 +344,18 @@ fun CustomerDetailScreen(
                         }
                     }
                 }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("مرحله پیگیری", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+        Spacer(Modifier.height(8.dp))
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(customerStages) { (code, title) ->
+                FilterChip(
+                    selected = customer.stage == code,
+                    onClick = { onSetStage(code) },
+                    label = { Text(title, fontSize = 11.sp) }
+                )
             }
         }
         Spacer(Modifier.height(18.dp))
