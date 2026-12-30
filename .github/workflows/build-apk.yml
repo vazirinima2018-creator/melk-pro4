@@ -29,13 +29,16 @@ jobs:
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
-      - name: Upload build log on failure
+      - name: Publish build log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: melkpro-build-log
-          path: build.log
-          if-no-files-found: ignore
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B build-diagnostics
+          cp build.log build-error.log
+          git add -f build-error.log
+          git commit -m "Build failure log"
+          git push -f origin build-diagnostics
       - name: Upload 64-bit APK (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
