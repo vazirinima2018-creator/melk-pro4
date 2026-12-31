@@ -461,36 +461,20 @@ fun SettingsScreen(agencyName: String, agencyPhone: String, agencyAddress: Strin
 }
 
 @Composable
-fun ScreenTop(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
+fun ScreenTop(title: String, subtitle: String? = null, onBack: () -> Unit, onAdd: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.Surface)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "ط¨ط§ط²ع¯ط´طھ", tint = MelkProColors.TextPrimary)
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "بازگشت", tint = MelkProColors.TextPrimary)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MelkProColors.TextPrimary)
             if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = MelkProColors.TextSecondary)
         }
-        if (trailing != null) {
-            IconButton(onClick = { /* handled by caller via lambda hack not needed */ }, modifier = Modifier.size(0.dp)) {}
-        }
-    }
-}
-
-// overload with add button
-@Composable
-fun ScreenTop(title: String, subtitle: String? = null, onBack: () -> Unit, onAdd: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack, modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.Surface)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "ط¨ط§ط²ع¯ط´طھ", tint = MelkProColors.TextPrimary)
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MelkProColors.TextPrimary)
-            if (subtitle != null) Text(subtitle, fontSize = 12.sp, color = MelkProColors.TextSecondary)
-        }
-        IconButton(onClick = onAdd, modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.PrimaryGreen)) {
-            Icon(Icons.Rounded.Add, contentDescription = "ط§ظپط²ظˆط¯ظ†", tint = MelkProColors.OnPrimary)
+        if (onAdd != null) {
+            IconButton(onClick = onAdd, modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.PrimaryGreen)) {
+                Icon(Icons.Rounded.Add, contentDescription = "افزودن", tint = MelkProColors.OnPrimary)
+            }
         }
     }
 }

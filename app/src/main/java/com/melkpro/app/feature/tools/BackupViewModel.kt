@@ -80,7 +80,7 @@ class BackupViewModel @Inject constructor(
                 "{\"customerId\":\"${r.customerId.j()}\",\"dealType\":\"${r.dealType.j()}\",\"propertyType\":\"${r.propertyType.j()}\",\"district\":\"${r.preferredDistrict.j()}\",\"minAreaSqm\":${r.minAreaSqm},\"minBedrooms\":${r.minBedrooms},\"maxPriceToman\":${r.maxPriceToman}}"
             }).append(",\n")
             append("\"deals\":").append(deals.toJsonArray { d ->
-                "{\"id\":\"${d.id.j()}\",\"propertyId\":\"${d.propertyId.j()}\",\"customerId\":\"${d.customerId.j()}\",\"buyer\":\"${d.buyerName.j()}\",\"seller\":\"${d.sellerName.j()}\",\"amountToman\":${d.amountToman},\"commissionToman\":${d.commissionToman},\"stage\":\"${d.stage.j()}\",\"status\":\"${d.status.j()}\",\"notes\":\"${d.notes.j()}\",\"createdAt\":${d.createdAt}}"
+                "{\"id\":\"${d.id.j()}\",\"propertyId\":\"${d.propertyId.j()}\",\"customerId\":\"${d.customerId.j()}\",\"buyer\":\"${d.buyerName.j()}\",\"seller\":\"${d.sellerName.j()}\",\"amountToman\":${d.amountToman},\"commissionToman\":${d.commissionToman},\"stage\":\"${d.stage.j()}\",\"earnestToman\":${d.earnestToman},\"notes\":\"${d.notes.j()}\",\"createdAt\":${d.createdAt}}"
             }).append(",\n")
             append("\"finance\":").append(finance.toJsonArray { f ->
                 "{\"id\":\"${f.id.j()}\",\"title\":\"${f.title.j()}\",\"direction\":\"${f.direction.j()}\",\"category\":\"${f.category.j()}\",\"amountToman\":${f.amountToman},\"method\":\"${f.method.j()}\",\"status\":\"${f.status.j()}\",\"party\":\"${f.partyName.j()}\",\"dueAt\":${f.dueAt},\"paidAt\":${f.paidAt},\"notes\":\"${f.notes.j()}\"}"
@@ -89,7 +89,7 @@ class BackupViewModel @Inject constructor(
                 "{\"id\":\"${t.id.j()}\",\"title\":\"${t.title.j()}\",\"type\":\"${t.type.j()}\",\"status\":\"${t.status.j()}\",\"dueAt\":${t.dueAt},\"assignedTo\":\"${t.assignedTo.j()}\",\"notes\":\"${t.notes.j()}\"}"
             }).append(",\n")
             append("\"contacts\":").append(contacts.toJsonArray { c ->
-                "{\"id\":\"${c.id.j()}\",\"propertyId\":\"${c.propertyId.j()}\",\"customerId\":\"${c.customerId.j()}\",\"type\":\"${c.contactType.j()}\",\"summary\":\"${c.summary.j()}\",\"nextAction\":\"${c.nextAction.j()}\",\"contactAt\":${c.contactAt}}"
+                "{\"id\":\"${c.id.j()}\",\"propertyId\":\"${c.propertyId.j()}\",\"customerId\":\"${c.customerId.j()}\",\"type\":\"${c.kind.j()}\",\"summary\":\"${c.summary.j()}\",\"result\":\"${c.result.j()}\",\"contactAt\":${c.contactedAt}}"
             }).append(",\n")
             append("\"documents\":").append(documents.toJsonArray { d ->
                 "{\"id\":\"${d.id.j()}\",\"title\":\"${d.title.j()}\",\"category\":\"${d.category.j()}\",\"entityType\":\"${d.entityType.j()}\",\"entityId\":\"${d.entityId.j()}\",\"path\":\"${d.localPath.j()}\",\"version\":${d.version},\"locked\":${d.isLocked}}"
@@ -105,10 +105,10 @@ class BackupViewModel @Inject constructor(
             }).append(",\n")
             append("\"goals\":").append(goals.toJsonArray { g -> "{\"title\":\"${g.title.j()}\",\"period\":\"${g.period.j()}\",\"target\":${g.targetAmountToman},\"achieved\":${g.achievedAmountToman}}" }).append(",\n")
             append("\"teams\":").append(teams.toJsonArray { t -> "{\"name\":\"${t.name.j()}\",\"branch\":\"${t.branch.j()}\",\"members\":\"${t.memberNames.j()}\"}" }).append(",\n")
-            append("\"checklists\":").append(checklists.toJsonArray { c -> "{\"name\":\"${c.name.j()}\",\"category\":\"${c.category.j()}\",\"item\":\"${c.item.j()}\",\"done\":${c.isDone}}" }).append(",\n")
+            append("\"checklists\":").append(checklists.toJsonArray { c -> "{\"title\":\"${c.title.j()}\",\"formType\":\"${c.formType.j()}\",\"entityId\":\"${c.entityId.j()}\",\"done\":${c.isDone}}" }).append(",\n")
             append("\"savedSearches\":").append(searches.toJsonArray { s -> "{\"label\":\"${s.label.j()}\",\"query\":\"${s.query.j()}\",\"entityType\":\"${s.entityType.j()}\"}" }).append(",\n")
-            append("\"propertyExtras\":").append(propExtras.toJsonArray { e -> "{\"propertyId\":\"${e.propertyId.j()}\",\"ownerName\":\"${e.ownerName.j()}\",\"ownerPhone\":\"${e.ownerPhone.j()}\",\"notes\":\"${e.internalNotes.j()}\"}" }).append(",\n")
-            append("\"customerExtras\":").append(custExtras.toJsonArray { e -> "{\"customerId\":\"${e.customerId.j()}\",\"nationalCode\":\"${e.nationalCode.j()}\",\"priority\":\"${e.priority.j()}\",\"tags\":\"${e.tags.j()}\"}" }).append(",\n")
+            append("\"propertyExtras\":").append(propExtras.toJsonArray { e -> "{\"propertyId\":\"${e.propertyId.j()}\",\"ownerName\":\"${e.ownerName.j()}\",\"ownerPhone\":\"${e.ownerPhone.j()}\",\"features\":\"${e.features.j()}\"}" }).append(",\n")
+            append("\"customerExtras\":").append(custExtras.toJsonArray { e -> "{\"customerId\":\"${e.customerId.j()}\",\"nationalId\":\"${e.nationalId.j()}\",\"priority\":\"${e.priority.j()}\",\"tags\":\"${e.tags.j()}\"}" }).append(",\n")
             append("\"activities\":").append(activities.take(500).toJsonArray { a -> "{\"actor\":\"${a.actor.j()}\",\"action\":\"${a.action.j()}\",\"entityType\":\"${a.entityType.j()}\",\"entityId\":\"${a.entityId.j()}\",\"detail\":\"${a.detail.j()}\",\"createdAt\":${a.createdAt}}" }).append("\n")
             append("}")
         }

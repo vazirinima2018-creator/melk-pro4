@@ -74,13 +74,13 @@ fun HomeScreen(
         SectionHeader("خلاصه وضعیت", actionLabel = "بیشتر", onAction = onOpenMore)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(Icons.Rounded.Apartment, "املاک", PersianUtils.toPersianDigits(propertyCount.toString()), "فایل ثبت‌شده", onClick = onOpenProperties)
-            StatTile(Icons.Rounded.Groups, "مشتریان", PersianUtils.toPersianDigits(customerCount.toString()), "سرنخ و مشتری", tint = MelkProColors.PrimaryDark, onClick = onOpenCustomers)
+            StatTile(Icons.Rounded.Apartment, "املاک", PersianUtils.toPersianDigits(propertyCount.toString()), onClick = onOpenProperties)
+            StatTile(Icons.Rounded.Groups, "مشتریان", PersianUtils.toPersianDigits(customerCount.toString()), tint = MelkProColors.PrimaryDark, onClick = onOpenCustomers)
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(Icons.Rounded.AccountBalanceWallet, "مانده مالی", PersianUtils.formatCompactToman(netIncome), "درآمد/هزینه تسویه‌شده", tint = MelkProColors.Gold, onClick = onOpenTransactions)
-            StatTile(Icons.Rounded.NotificationsActive, "پیگیری/یادآور", PersianUtils.toPersianDigits(reminderCount.toString()), "مورد باز", tint = MelkProColors.HeartRed, onClick = onOpenCalendar)
+            StatTile(Icons.Rounded.AccountBalanceWallet, "مانده مالی", PersianUtils.formatCompactToman(netIncome), tint = MelkProColors.Gold, onClick = onOpenTransactions)
+            StatTile(Icons.Rounded.NotificationsActive, "پیگیری/یادآور", PersianUtils.toPersianDigits(reminderCount.toString()), tint = MelkProColors.HeartRed, onClick = onOpenCalendar)
         }
 
         Spacer(Modifier.height(18.dp))

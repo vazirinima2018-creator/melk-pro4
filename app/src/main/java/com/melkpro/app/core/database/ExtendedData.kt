@@ -92,9 +92,9 @@ data class DocumentEntity(
     val version: Int = 1,
     val isLocked: Boolean = false,
     val notes: String = "",
-    val createdAt: Long,
-    val updatedAt: Long,
-    val createdBy: String,
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L,
+    val createdBy: String = "",
     val deletedAt: Long? = null
 )
 
@@ -119,9 +119,9 @@ data class DealEntity(
     val stage: String = "ایجاد پرونده",
     val failureReason: String = "",
     val notes: String = "",
-    val createdAt: Long,
-    val updatedAt: Long,
-    val createdBy: String,
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L,
+    val createdBy: String = "",
     val deletedAt: Long? = null
 )
 
@@ -130,7 +130,7 @@ data class FinanceRecordEntity(
     @PrimaryKey val id: String = UUID.randomUUID().toString(),
     val agencyId: String,
     val dealId: String = "",
-    val title: String,
+    val title: String = "",
     val direction: String = "درآمد",
     val category: String = "کمیسیون",
     val amountToman: Long = 0L,
@@ -140,9 +140,9 @@ data class FinanceRecordEntity(
     val paidAt: Long = 0L,
     val status: String = "پرداخت‌شده",
     val notes: String = "",
-    val createdAt: Long,
-    val updatedAt: Long,
-    val createdBy: String,
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L,
+    val createdBy: String = "",
     val deletedAt: Long? = null
 )
 
@@ -153,14 +153,14 @@ data class TaskEntity(
     val type: String = "پیگیری",
     val entityType: String = "",
     val entityId: String = "",
-    val title: String,
-    val dueAt: Long,
+    val title: String = "",
+    val dueAt: Long = 0L,
     val status: String = "در انتظار",
     val assignedTo: String = "",
     val notes: String = "",
-    val createdAt: Long,
-    val updatedAt: Long,
-    val createdBy: String,
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L,
+    val createdBy: String = "",
     val deletedAt: Long? = null
 )
 
