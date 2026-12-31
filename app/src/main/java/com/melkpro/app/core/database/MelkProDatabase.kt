@@ -265,188 +265,161 @@ abstract class MelkProDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS property_extras (
-                        propertyId TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        propertyId TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        fileCode TEXT NOT NULL DEFAULT '',
+                        province TEXT NOT NULL DEFAULT '',
+                        city TEXT NOT NULL DEFAULT '',
+                        neighborhood TEXT NOT NULL DEFAULT '',
+                        landAreaSqm INTEGER NOT NULL DEFAULT 0,
+                        buildingAge INTEGER NOT NULL DEFAULT 0,
+                        floor INTEGER NOT NULL DEFAULT 0,
+                        totalFloors INTEGER NOT NULL DEFAULT 0,
+                        totalUnits INTEGER NOT NULL DEFAULT 0,
+                        deedStatus TEXT NOT NULL DEFAULT '',
+                        occupancy TEXT NOT NULL DEFAULT '',
+                        direction TEXT NOT NULL DEFAULT '',
+                        parking TEXT NOT NULL DEFAULT '',
+                        storage TEXT NOT NULL DEFAULT '',
+                        elevator TEXT NOT NULL DEFAULT '',
+                        balcony TEXT NOT NULL DEFAULT '',
+                        features TEXT NOT NULL DEFAULT '',
+                        paymentTerms TEXT NOT NULL DEFAULT '',
+                        negotiable INTEGER NOT NULL DEFAULT 0,
                         ownerName TEXT NOT NULL DEFAULT '',
                         ownerPhone TEXT NOT NULL DEFAULT '',
-                        ownerPhone2 TEXT NOT NULL DEFAULT '',
-                        internalNotes TEXT NOT NULL DEFAULT '',
-                        technicalNotes TEXT NOT NULL DEFAULT '',
-                        buildYear INTEGER NOT NULL DEFAULT 0,
-                        floorNumber INTEGER NOT NULL DEFAULT 0,
-                        totalFloors INTEGER NOT NULL DEFAULT 0,
-                        unitsPerFloor INTEGER NOT NULL DEFAULT 0,
-                        direction TEXT NOT NULL DEFAULT '',
-                        facade TEXT NOT NULL DEFAULT '',
-                        unitStatus TEXT NOT NULL DEFAULT '',
-                        documentType TEXT NOT NULL DEFAULT '',
-                        deedStatus TEXT NOT NULL DEFAULT '',
-                        density TEXT NOT NULL DEFAULT '',
-                        zoning TEXT NOT NULL DEFAULT '',
-                        parkingSpaces INTEGER NOT NULL DEFAULT 0,
-                        storageRooms INTEGER NOT NULL DEFAULT 0,
-                        cooling TEXT NOT NULL DEFAULT '',
-                        heating TEXT NOT NULL DEFAULT '',
-                        flooring TEXT NOT NULL DEFAULT '',
-                        cabinet TEXT NOT NULL DEFAULT '',
-                        wcType TEXT NOT NULL DEFAULT '',
-                        amenities TEXT NOT NULL DEFAULT '',
-                        nearby TEXT NOT NULL DEFAULT '',
-                        pricePerSqmToman INTEGER NOT NULL DEFAULT 0,
-                        totalValueToman INTEGER NOT NULL DEFAULT 0,
-                        minPriceToman INTEGER NOT NULL DEFAULT 0,
-                        commissionPercent REAL NOT NULL DEFAULT 0,
-                        priority TEXT NOT NULL DEFAULT 'عادی',
-                        listingStatus TEXT NOT NULL DEFAULT 'فعال',
-                        publishChannel TEXT NOT NULL DEFAULT 'دفتر',
-                        labels TEXT NOT NULL DEFAULT '',
-                        lastContactAt INTEGER NOT NULL DEFAULT 0,
-                        nextFollowUpAt INTEGER NOT NULL DEFAULT 0,
-                        closedReason TEXT NOT NULL DEFAULT '',
+                        source TEXT NOT NULL DEFAULT '',
+                        expiresAt INTEGER NOT NULL DEFAULT 0,
+                        isConfidential INTEGER NOT NULL DEFAULT 0,
+                        isTeamVisible INTEGER NOT NULL DEFAULT 0,
+                        priceHistoryJson TEXT NOT NULL DEFAULT '',
+                        statusHistoryJson TEXT NOT NULL DEFAULT '',
+                        consultantHistoryJson TEXT NOT NULL DEFAULT '',
                         updatedAt INTEGER NOT NULL DEFAULT 0
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS customer_extras (
-                        customerId TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
-                        nationalCode TEXT NOT NULL DEFAULT '',
-                        phone2 TEXT NOT NULL DEFAULT '',
-                        address TEXT NOT NULL DEFAULT '',
-                        jobTitle TEXT NOT NULL DEFAULT '',
-                        familySize INTEGER NOT NULL DEFAULT 0,
-                        maritalStatus TEXT NOT NULL DEFAULT '',
-                        customerLevel TEXT NOT NULL DEFAULT 'عادی',
-                        leadSource TEXT NOT NULL DEFAULT '',
-                        preferredDistrict2 TEXT NOT NULL DEFAULT '',
-                        minParking INTEGER NOT NULL DEFAULT 0,
-                        minStorage INTEGER NOT NULL DEFAULT 0,
-                        minYearBuilt INTEGER NOT NULL DEFAULT 0,
-                        maxFloor INTEGER NOT NULL DEFAULT 0,
-                        elevatorNeeded INTEGER NOT NULL DEFAULT 0,
-                        documentPreference TEXT NOT NULL DEFAULT '',
-                        paymentPreference TEXT NOT NULL DEFAULT '',
-                        urgency TEXT NOT NULL DEFAULT 'عادی',
+                        customerId TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        secondaryPhone TEXT NOT NULL DEFAULT '',
+                        nationalId TEXT NOT NULL DEFAULT '',
+                        priority TEXT NOT NULL DEFAULT '',
+                        readiness TEXT NOT NULL DEFAULT '',
                         tags TEXT NOT NULL DEFAULT '',
-                        lostReason TEXT NOT NULL DEFAULT '',
+                        assignedConsultant TEXT NOT NULL DEFAULT '',
+                        paymentTerms TEXT NOT NULL DEFAULT '',
+                        timeframe TEXT NOT NULL DEFAULT '',
+                        privateNotes TEXT NOT NULL DEFAULT '',
+                        leadSource TEXT NOT NULL DEFAULT '',
+                        archived INTEGER NOT NULL DEFAULT 0,
                         lastContactAt INTEGER NOT NULL DEFAULT 0,
-                        nextFollowUpAt INTEGER NOT NULL DEFAULT 0,
-                        consultantName TEXT NOT NULL DEFAULT '',
                         updatedAt INTEGER NOT NULL DEFAULT 0
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS contacts (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
-                        propertyId TEXT NOT NULL DEFAULT '',
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         customerId TEXT NOT NULL DEFAULT '',
-                        contactType TEXT NOT NULL DEFAULT 'تماس',
+                        propertyId TEXT NOT NULL DEFAULT '',
+                        kind TEXT NOT NULL DEFAULT '',
+                        direction TEXT NOT NULL DEFAULT '',
                         summary TEXT NOT NULL DEFAULT '',
                         result TEXT NOT NULL DEFAULT '',
-                        nextAction TEXT NOT NULL DEFAULT '',
-                        contactAt INTEGER NOT NULL DEFAULT 0,
-                        createdBy TEXT NOT NULL DEFAULT '',
+                        nextFollowUpAt INTEGER NOT NULL DEFAULT 0,
+                        contactedAt INTEGER NOT NULL DEFAULT 0,
                         createdAt INTEGER NOT NULL DEFAULT 0,
-                        updatedAt INTEGER NOT NULL DEFAULT 0,
+                        createdBy TEXT NOT NULL DEFAULT '',
                         deletedAt INTEGER
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS documents (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         entityType TEXT NOT NULL DEFAULT '',
                         entityId TEXT NOT NULL DEFAULT '',
                         title TEXT NOT NULL DEFAULT '',
                         category TEXT NOT NULL DEFAULT '',
                         localPath TEXT NOT NULL DEFAULT '',
-                        mimeType TEXT NOT NULL DEFAULT '',
-                        version INTEGER NOT NULL DEFAULT 1,
+                        version INTEGER NOT NULL DEFAULT 0,
                         isLocked INTEGER NOT NULL DEFAULT 0,
                         notes TEXT NOT NULL DEFAULT '',
-                        createdBy TEXT NOT NULL DEFAULT '',
                         createdAt INTEGER NOT NULL DEFAULT 0,
                         updatedAt INTEGER NOT NULL DEFAULT 0,
+                        createdBy TEXT NOT NULL DEFAULT '',
                         deletedAt INTEGER
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS deals (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         propertyId TEXT NOT NULL DEFAULT '',
                         customerId TEXT NOT NULL DEFAULT '',
-                        contractId TEXT NOT NULL DEFAULT '',
-                        dealType TEXT NOT NULL DEFAULT '',
-                        stage TEXT NOT NULL DEFAULT 'ایجاد پرونده',
-                        buyerName TEXT NOT NULL DEFAULT '',
                         sellerName TEXT NOT NULL DEFAULT '',
+                        buyerName TEXT NOT NULL DEFAULT '',
+                        consultantId TEXT NOT NULL DEFAULT '',
+                        coConsultantName TEXT NOT NULL DEFAULT '',
                         amountToman INTEGER NOT NULL DEFAULT 0,
                         earnestToman INTEGER NOT NULL DEFAULT 0,
-                        commissionToman INTEGER NOT NULL DEFAULT 0,
-                        consultantId TEXT NOT NULL DEFAULT '',
-                        consultantShareToman INTEGER NOT NULL DEFAULT 0,
-                        officeShareToman INTEGER NOT NULL DEFAULT 0,
-                        status TEXT NOT NULL DEFAULT 'جاری',
                         paymentTerms TEXT NOT NULL DEFAULT '',
-                        notes TEXT NOT NULL DEFAULT '',
+                        agreedAt INTEGER NOT NULL DEFAULT 0,
                         contractAt INTEGER NOT NULL DEFAULT 0,
-                        handoverAt INTEGER NOT NULL DEFAULT 0,
-                        createdBy TEXT NOT NULL DEFAULT '',
+                        deliveryAt INTEGER NOT NULL DEFAULT 0,
+                        commissionToman INTEGER NOT NULL DEFAULT 0,
+                        consultantShareToman INTEGER NOT NULL DEFAULT 0,
+                        stage TEXT NOT NULL DEFAULT '',
+                        failureReason TEXT NOT NULL DEFAULT '',
+                        notes TEXT NOT NULL DEFAULT '',
                         createdAt INTEGER NOT NULL DEFAULT 0,
                         updatedAt INTEGER NOT NULL DEFAULT 0,
+                        createdBy TEXT NOT NULL DEFAULT '',
                         deletedAt INTEGER
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS finance_records (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         dealId TEXT NOT NULL DEFAULT '',
-                        relatedId TEXT NOT NULL DEFAULT '',
                         title TEXT NOT NULL DEFAULT '',
-                        direction TEXT NOT NULL DEFAULT 'درآمد',
+                        direction TEXT NOT NULL DEFAULT '',
                         category TEXT NOT NULL DEFAULT '',
                         amountToman INTEGER NOT NULL DEFAULT 0,
-                        method TEXT NOT NULL DEFAULT 'نقدی',
-                        status TEXT NOT NULL DEFAULT 'در انتظار',
+                        method TEXT NOT NULL DEFAULT '',
                         partyName TEXT NOT NULL DEFAULT '',
                         dueAt INTEGER NOT NULL DEFAULT 0,
                         paidAt INTEGER NOT NULL DEFAULT 0,
+                        status TEXT NOT NULL DEFAULT '',
                         notes TEXT NOT NULL DEFAULT '',
-                        createdBy TEXT NOT NULL DEFAULT '',
                         createdAt INTEGER NOT NULL DEFAULT 0,
                         updatedAt INTEGER NOT NULL DEFAULT 0,
+                        createdBy TEXT NOT NULL DEFAULT '',
                         deletedAt INTEGER
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS tasks (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
+                        type TEXT NOT NULL DEFAULT '',
                         entityType TEXT NOT NULL DEFAULT '',
                         entityId TEXT NOT NULL DEFAULT '',
                         title TEXT NOT NULL DEFAULT '',
-                        description TEXT NOT NULL DEFAULT '',
-                        type TEXT NOT NULL DEFAULT 'پیگیری',
-                        status TEXT NOT NULL DEFAULT 'در انتظار',
-                        priority TEXT NOT NULL DEFAULT 'عادی',
-                        assignedTo TEXT NOT NULL DEFAULT '',
                         dueAt INTEGER NOT NULL DEFAULT 0,
-                        doneAt INTEGER NOT NULL DEFAULT 0,
-                        remindAt INTEGER NOT NULL DEFAULT 0,
+                        status TEXT NOT NULL DEFAULT '',
+                        assignedTo TEXT NOT NULL DEFAULT '',
                         notes TEXT NOT NULL DEFAULT '',
-                        createdBy TEXT NOT NULL DEFAULT '',
                         createdAt INTEGER NOT NULL DEFAULT 0,
                         updatedAt INTEGER NOT NULL DEFAULT 0,
+                        createdBy TEXT NOT NULL DEFAULT '',
                         deletedAt INTEGER
                     )
                 """.trimIndent())
                 db.execSQL("""
-                    CREATE TABLE IF NOT EXISTS activities (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                    CREATE TABLE IF NOT EXISTS activity_logs (
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         actor TEXT NOT NULL DEFAULT '',
                         action TEXT NOT NULL DEFAULT '',
                         entityType TEXT NOT NULL DEFAULT '',
@@ -457,48 +430,41 @@ abstract class MelkProDatabase : RoomDatabase() {
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS goals (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         userId TEXT NOT NULL DEFAULT '',
-                        period TEXT NOT NULL DEFAULT 'ماهانه',
+                        period TEXT NOT NULL DEFAULT '',
                         title TEXT NOT NULL DEFAULT '',
                         targetAmountToman INTEGER NOT NULL DEFAULT 0,
                         achievedAmountToman INTEGER NOT NULL DEFAULT 0,
-                        targetDeals INTEGER NOT NULL DEFAULT 0,
-                        achievedDeals INTEGER NOT NULL DEFAULT 0,
-                        createdAt INTEGER NOT NULL DEFAULT 0,
-                        updatedAt INTEGER NOT NULL DEFAULT 0
+                        createdAt INTEGER NOT NULL DEFAULT 0
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS teams (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         name TEXT NOT NULL DEFAULT '',
                         branch TEXT NOT NULL DEFAULT '',
                         memberNames TEXT NOT NULL DEFAULT '',
-                        createdAt INTEGER NOT NULL DEFAULT 0,
-                        updatedAt INTEGER NOT NULL DEFAULT 0
+                        createdAt INTEGER NOT NULL DEFAULT 0
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS checklists (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
-                        entityType TEXT NOT NULL DEFAULT '',
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
+                        formType TEXT NOT NULL DEFAULT '',
                         entityId TEXT NOT NULL DEFAULT '',
-                        name TEXT NOT NULL DEFAULT '',
-                        category TEXT NOT NULL DEFAULT '',
-                        item TEXT NOT NULL DEFAULT '',
+                        title TEXT NOT NULL DEFAULT '',
                         isDone INTEGER NOT NULL DEFAULT 0,
-                        sortOrder INTEGER NOT NULL DEFAULT 0,
                         createdAt INTEGER NOT NULL DEFAULT 0
                     )
                 """.trimIndent())
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS saved_searches (
-                        id TEXT NOT NULL PRIMARY KEY,
-                        agencyId TEXT NOT NULL,
+                        id TEXT NOT NULL DEFAULT '' PRIMARY KEY,
+                        agencyId TEXT NOT NULL DEFAULT '',
                         label TEXT NOT NULL DEFAULT '',
                         query TEXT NOT NULL DEFAULT '',
                         entityType TEXT NOT NULL DEFAULT '',
@@ -507,6 +473,7 @@ abstract class MelkProDatabase : RoomDatabase() {
                 """.trimIndent())
             }
         }
+
     }
 
     abstract fun propertyDao(): PropertyDao
