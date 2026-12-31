@@ -178,10 +178,10 @@ interface AgencyDao {
 
 @Dao
 interface RoleDao {
-    @Query("SELECT * FROM roles WHERE deletedAt IS NULL ORDER BY name ASC")
+    @Query("SELECT * FROM roles WHERE deletedAt IS NULL ORDER BY nameFa ASC")
     fun observeRoles(): Flow<List<RoleEntity>>
 
-    @Query("SELECT * FROM roles WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY name ASC")
+    @Query("SELECT * FROM roles WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY nameFa ASC")
     fun observeRoles(agencyId: String): Flow<List<RoleEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
