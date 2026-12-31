@@ -261,65 +261,6 @@ abstract class MelkProDatabase : RoomDatabase() {
 
         }
 
-    }
-
-    abstract fun propertyDao(): PropertyDao
-
-    abstract fun customerDao(): CustomerDao
-
-    abstract fun customerRequirementDao(): CustomerRequirementDao
-
-    abstract fun transactionDao(): TransactionDao
-
-    abstract fun reminderDao(): ReminderDao
-
-    abstract fun visitDao(): VisitDao
-
-    abstract fun propertyImageDao(): PropertyImageDao
-
-    abstract fun propertyDocumentDao(): PropertyDocumentDao
-
-    abstract fun propertyMatchDao(): PropertyMatchDao
-
-    abstract fun followUpDao(): FollowUpDao
-
-    abstract fun contractDao(): ContractDao
-
-    abstract fun commissionDao(): CommissionDao
-
-    abstract fun paymentDao(): PaymentDao
-
-    abstract fun auditLogDao(): AuditLogDao
-
-    abstract fun backupMetadataDao(): BackupMetadataDao
-
-    abstract fun syncOperationDao(): SyncOperationDao
-
-    abstract fun agencyDao(): AgencyDao
-
-    abstract fun roleDao(): RoleDao
-
-    abstract fun permissionDao(): PermissionDao
-
-    abstract fun userDao(): UserDao
-
-    abstract fun deviceDao(): DeviceDao
-
-    abstract fun propertyExtraDao(): PropertyExtraDao
-    abstract fun customerExtraDao(): CustomerExtraDao
-    abstract fun contactDao(): ContactDao
-    abstract fun documentDao(): DocumentDao
-    abstract fun dealDao(): DealDao
-    abstract fun financeDao(): FinanceDao
-    abstract fun taskDao(): TaskDao
-    abstract fun activityDao(): ActivityDao
-    abstract fun goalDao(): GoalDao
-    abstract fun teamDao(): TeamDao
-    abstract fun checklistDao(): ChecklistDao
-    abstract fun savedSearchDao(): SavedSearchDao
-
-}
-
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""
@@ -566,4 +507,61 @@ abstract class MelkProDatabase : RoomDatabase() {
                 """.trimIndent())
             }
         }
+    }
 
+    abstract fun propertyDao(): PropertyDao
+
+    abstract fun customerDao(): CustomerDao
+
+    abstract fun customerRequirementDao(): CustomerRequirementDao
+
+    abstract fun transactionDao(): TransactionDao
+
+    abstract fun reminderDao(): ReminderDao
+
+    abstract fun visitDao(): VisitDao
+
+    abstract fun propertyImageDao(): PropertyImageDao
+
+    abstract fun propertyDocumentDao(): PropertyDocumentDao
+
+    abstract fun propertyMatchDao(): PropertyMatchDao
+
+    abstract fun followUpDao(): FollowUpDao
+
+    abstract fun contractDao(): ContractDao
+
+    abstract fun commissionDao(): CommissionDao
+
+    abstract fun paymentDao(): PaymentDao
+
+    abstract fun auditLogDao(): AuditLogDao
+
+    abstract fun backupMetadataDao(): BackupMetadataDao
+
+    abstract fun syncOperationDao(): SyncOperationDao
+
+    abstract fun agencyDao(): AgencyDao
+
+    abstract fun roleDao(): RoleDao
+
+    abstract fun permissionDao(): PermissionDao
+
+    abstract fun userDao(): UserDao
+
+    abstract fun deviceDao(): DeviceDao
+
+    abstract fun propertyExtraDao(): PropertyExtraDao
+    abstract fun customerExtraDao(): CustomerExtraDao
+    abstract fun contactDao(): ContactDao
+    abstract fun documentDao(): DocumentDao
+    abstract fun dealDao(): DealDao
+    abstract fun financeDao(): FinanceDao
+    abstract fun taskDao(): TaskDao
+    abstract fun activityDao(): ActivityDao
+    abstract fun goalDao(): GoalDao
+    abstract fun teamDao(): TeamDao
+    abstract fun checklistDao(): ChecklistDao
+    abstract fun savedSearchDao(): SavedSearchDao
+
+}
