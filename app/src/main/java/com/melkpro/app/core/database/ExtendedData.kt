@@ -86,7 +86,7 @@ data class DocumentEntity(
     val agencyId: String,
     val entityType: String = "ملک",
     val entityId: String = "",
-    val title: String,
+    val title: String = "",
     val category: String = "سند",
     val localPath: String = "",
     val version: Int = 1,

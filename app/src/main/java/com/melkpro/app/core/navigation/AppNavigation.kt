@@ -16,14 +16,20 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.melkpro.app.core.design.MelkProColors
 import com.melkpro.app.core.design.MelkProTypography
+import com.melkpro.app.feature.contracts.ContractScreen
+import com.melkpro.app.feature.contracts.ContractViewModel
 import com.melkpro.app.feature.customers.AddCustomerScreen
 import com.melkpro.app.feature.customers.CustomerDetailScreen
 import com.melkpro.app.feature.customers.CustomerViewModel
 import com.melkpro.app.feature.customers.CustomersScreen
 import com.melkpro.app.feature.deals.DealsScreen
+import com.melkpro.app.feature.followups.FollowUpViewModel
+import com.melkpro.app.feature.followups.FollowUpsScreen
 import com.melkpro.app.feature.finance.FinanceScreen
 import com.melkpro.app.feature.home.HomeScreen
 import com.melkpro.app.feature.management.*
+import com.melkpro.app.feature.matches.MatchScreen
+import com.melkpro.app.feature.matches.MatchViewModel
 import com.melkpro.app.feature.more.MoreScreen
 import com.melkpro.app.feature.more.ReminderViewModel
 import com.melkpro.app.feature.properties.AddPropertyScreen
@@ -57,6 +63,9 @@ fun AppNavigation(
     val calendarVm: CalendarViewModel = hiltViewModel()
     val backupVm: BackupViewModel = hiltViewModel()
     val mgmt: ManagementViewModel = hiltViewModel()
+    val matchVm: MatchViewModel = hiltViewModel()
+    val followUpVm: FollowUpViewModel = hiltViewModel()
+    val contractVm: ContractViewModel = hiltViewModel()
 
     val properties by propertyVm.properties.collectAsState()
     val customers by customerVm.customers.collectAsState()
@@ -73,6 +82,13 @@ fun AppNavigation(
     val teams by mgmt.teams.collectAsState()
     val goals by mgmt.goals.collectAsState()
     val checklists by mgmt.checklists.collectAsState()
+    val matches by matchVm.matches.collectAsState()
+    val followUps by followUpVm.followUps.collectAsState()
+    val contracts by contractVm.contracts.collectAsState()
+
+    LaunchedEffect(activeTool) {
+        if (activeTool == "matches") matchVm.computeMatches()
+    }
 
     var currentTab by remember { mutableIntStateOf(0) }
     var selectedPropertyId by remember { mutableStateOf<String?>(null) }
@@ -179,6 +195,18 @@ fun AppNavigation(
         activeTool == "checklists" -> ChecklistsScreen(onBack = { activeTool = "tools" })
         activeTool == "settings" -> SettingsScreen(agencyName = agencyName, agencyPhone = agencyPhone, agencyAddress = agencyAddress, managerName = managerName,
             onSave = { n, p, a, m -> onSaveSettings(n,p,a,m); infoMessage = "تنظیمات بنگاه ذخیره شد"; activeTool = null }, onBack = { activeTool = null })
+        activeTool == "transactions" -> TransactionsScreen(transactions = transactions, onBack = { activeTool = null },
+            onAdd = { title, type, amount -> transactionVm.addTransaction(title, type, amount); infoMessage = "تراکنش ثبت شد" },
+            onDelete = { transactionVm.softDelete(it) })
+        activeTool == "matches" -> MatchScreen(matches = matches, properties = properties, customers = customers, onBack = { activeTool = null })
+        activeTool == "followups" -> FollowUpsScreen(followUps = followUps, customers = customers, onBack = { activeTool = null },
+            onAdd = { cid, at, notes -> followUpVm.addFollowUp(cid, at, notes); infoMessage = "پیگیری ثبت شد" },
+            onSetStatus = { item, status -> followUpVm.setStatus(item, status) },
+            onDelete = { followUpVm.softDelete(it) })
+        activeTool == "contracts" -> ContractScreen(contracts = contracts, properties = properties, customers = customers, onBack = { activeTool = null },
+            onAdd = { contractVm.addContract(it); infoMessage = "قرارداد ثبت شد" },
+            onSetStatus = { item, status -> contractVm.setStatus(item, status) },
+            onDelete = { contractVm.softDelete(it) })
 
         else -> {
             val tabs = listOf(
@@ -268,7 +296,11 @@ fun AppNavigation(
                             onOpenTasks = { activeTool = "tasks" }, onOpenDocuments = { activeTool = "documents" },
                             onOpenReports = { activeTool = "reports" }, onOpenStaff = { activeTool = "staff" },
                             onOpenSearch = { activeTool = "search" }, onOpenTools = { activeTool = "tools" },
-                            onOpenSettings = { activeTool = "settings" }
+                            onOpenSettings = { activeTool = "settings" },
+                            onOpenTransactions = { activeTool = "transactions" },
+                            onOpenMatches = { activeTool = "matches" },
+                            onOpenFollowUps = { activeTool = "followups" },
+                            onOpenContracts = { activeTool = "contracts" }
                         )
                     }
                 }

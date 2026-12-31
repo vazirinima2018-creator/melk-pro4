@@ -47,7 +47,11 @@ fun MoreScreen(
     onOpenStaff: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenTools: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenTransactions: () -> Unit,
+    onOpenMatches: () -> Unit,
+    onOpenFollowUps: () -> Unit,
+    onOpenContracts: () -> Unit
 ) {
     var showPinDialog by remember { mutableStateOf(false) }
     val pending = reminders.count { !it.isCompleted }
@@ -94,6 +98,10 @@ fun MoreScreen(
         MenuRow(Icons.Rounded.Description, "اسناد و مدارک", "سند، قرارداد، فایل و قفل سند", onOpenDocuments)
         MenuRow(Icons.Rounded.BarChart, "گزارش‌های مدیریتی", "عملکرد فروش، مالی، پیگیری", onOpenReports)
         MenuRow(Icons.Rounded.Groups, "مشاوران، نقش‌ها و تیم", "کاربر، تیم/شعبه، هدف فروش", onOpenStaff)
+        MenuRow(Icons.Rounded.ReceiptLong, "تراکنش‌ها و صندوق", "درآمد و هزینه ثبت‌شده", onOpenTransactions)
+        MenuRow(Icons.Rounded.Assignment, "قراردادهای رسمی", "ثبت و پیگیری وضعیت قرارداد", onOpenContracts)
+        MenuRow(Icons.Rounded.PhoneInTalk, "پیگیری مشتریان", "یادداشت تماس و پیگیری سررسید", onOpenFollowUps)
+        MenuRow(Icons.Rounded.AutoFixHigh, "تطبیق ملک و مشتری", "محاسبه امتیاز تطبیق بر اساس نیاز (آفلاین)", onOpenMatches)
 
         Spacer(Modifier.height(18.dp))
         SectionHeader("ابزارها")
