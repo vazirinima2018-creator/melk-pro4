@@ -22,8 +22,6 @@ import androidx.compose.ui.unit.sp
 import com.melkpro.app.core.common.PersianUtils
 import com.melkpro.app.core.database.ReminderEntity
 import com.melkpro.app.core.design.*
-import com.melkpro.app.domain.permission.RbacPolicy
-import com.melkpro.app.domain.permission.RoleCode
 
 @Composable
 fun MoreScreen(
@@ -41,9 +39,15 @@ fun MoreScreen(
     onOpenCompare: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenBackup: () -> Unit,
-    onOpenFollowUps: () -> Unit,
-    onOpenContracts: () -> Unit,
-    onOpenMatches: () -> Unit
+    onOpenDeals: () -> Unit,
+    onOpenFinance: () -> Unit,
+    onOpenTasks: () -> Unit,
+    onOpenDocuments: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenStaff: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenTools: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     var showPinDialog by remember { mutableStateOf(false) }
     val pending = reminders.count { !it.isCompleted }
@@ -57,10 +61,7 @@ fun MoreScreen(
     ) {
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.Surface)
-            ) {
+            IconButton(onClick = onBack, modifier = Modifier.size(44.dp).clip(CircleShape).background(MelkProColors.Surface)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "بازگشت", tint = MelkProColors.TextPrimary)
             }
             Spacer(Modifier.width(10.dp))
@@ -69,149 +70,84 @@ fun MoreScreen(
         }
         Spacer(Modifier.height(16.dp))
 
-        // Day / Night switch card
         MelkCard {
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onToggleTheme).padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.size(46.dp).clip(CircleShape).background(MelkProColors.PrimaryLight),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        if (isDark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
-                        contentDescription = null,
-                        tint = MelkProColors.PrimaryGreen,
-                        modifier = Modifier.size(24.dp)
-                    )
+            Row(modifier = Modifier.fillMaxWidth().clickable(onClick = onToggleTheme).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(46.dp).clip(CircleShape).background(MelkProColors.PrimaryLight), contentAlignment = Alignment.Center) {
+                    Icon(if (isDark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode, contentDescription = null, tint = MelkProColors.PrimaryGreen)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("حالت شب و روز", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
-                    Text(
-                        if (isDark) "حالت شب فعال است • برای روز کلیک کنید" else "حالت روز فعال است • برای شب کلیک کنید",
-                        fontSize = 12.sp, color = MelkProColors.TextSecondary
-                    )
+                    Text("حالت شب / روز", fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+                    Text(if (isDark) "حالت شب فعال است" else "حالت روز فعال است", fontSize = 12.sp, color = MelkProColors.TextSecondary)
                 }
                 Switch(checked = isDark, onCheckedChange = { onToggleTheme() })
             }
         }
-        Spacer(Modifier.height(16.dp))
 
-        SectionHeader("ابزارهای تخصصی", "همه قابلیت‌ها آفلاین کار می‌کنند")
-        Spacer(Modifier.height(8.dp))
-        MoreToolRow(Icons.Rounded.Calculate, "ماشین حساب کمیسیون ۱۴۰۵", "تعرفه رسمی خرید، فروش، رهن و اجاره + مالیات", MelkProColors.PrimaryGreen, onOpenCommission)
-        MoreToolRow(Icons.Rounded.CalendarMonth, "تقویم بازدید و یادآور", "${PersianUtils.toPersianDigits(pending.toString())} یادآور در انتظار", MelkProColors.Success, onOpenCalendar)
-        MoreToolRow(Icons.Rounded.CompareArrows, "مقایسه هوشمند املاک", "مقایسه قیمت، متراژ و ارزش هر متر تا ۳ ملک", MelkProColors.Gold, onOpenCompare)
-        MoreToolRow(Icons.Rounded.Backup, "پشتیبان‌گیری از داده‌ها", "ذخیره فایل JSON کامل در پوشه Downloads", MelkProColors.PrimaryDark, onOpenBackup)
-        MoreToolRow(
-            Icons.Rounded.Person,
-            "پیگیری‌های عقب‌افتاده",
-            "پیگیری مشتریان با وضعیت در انتظار",
-            MelkProColors.HeartRed,
-            onOpenFollowUps
-        )
-        MoreToolRow(
-            Icons.Rounded.Description,
-            "قراردادها",
-            "مدیریت قراردادها و وضعیت امضا/بستن",
-            MelkProColors.Gold,
-            onOpenContracts
-        )
-        MoreToolRow(
-            Icons.Rounded.Palette,
-            "تطبیق ملک و مشتری",
-            "محاسبه و ذخیره تطبیق‌های محلی",
-            MelkProColors.Success,
-            onOpenMatches
-        )
-        MoreToolRow(
-            Icons.Rounded.Lock,
-            if (isPinEnabled) "قفل امنیتی فعال (PIN)" else "فعال‌سازی قفل امنیتی (PIN)",
-            "محافظت از داده‌های بنگاه با رمز ۴ رقمی",
-            MelkProColors.HeartRed,
-            { showPinDialog = true }
-        )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
+        SectionHeader("ماژول‌های اصلی")
+        Spacer(Modifier.height(10.dp))
+        MenuRow(Icons.Rounded.Search, "جست‌وجوی سراسری", "املاک، مشتریان، معاملات، اسناد", onOpenSearch)
+        MenuRow(Icons.Rounded.Handshake, "معاملات و قراردادها", "پرونده معامله، مراحل، کمیسیون", onOpenDeals)
+        MenuRow(Icons.Rounded.AccountBalanceWallet, "مالی و حسابداری", "درآمد، هزینه، چک، اقساط، کمیسیون", onOpenFinance)
+        MenuRow(Icons.Rounded.CheckCircle, "پیگیری‌ها و وظایف", "وظیفه، سررسید، وضعیت انجام", onOpenTasks)
+        MenuRow(Icons.Rounded.Description, "اسناد و مدارک", "سند، قرارداد، فایل و قفل سند", onOpenDocuments)
+        MenuRow(Icons.Rounded.BarChart, "گزارش‌های مدیریتی", "عملکرد فروش، مالی، پیگیری", onOpenReports)
+        MenuRow(Icons.Rounded.Groups, "مشاوران، نقش‌ها و تیم", "کاربر، تیم/شعبه، هدف فروش", onOpenStaff)
 
-        MelkCard {
-            Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PremiumBadge("تعرفه رسمی ۱۴۰۵")
-                    Spacer(Modifier.width(8.dp))
-                    Text("جدول حق کمیسیون", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
-                }
-                Spacer(Modifier.height(12.dp))
-                TariffLine("خرید و فروش", "۰٫۵٪ از مبلغ معامله از هر طرف")
-                TariffLine("رهن و اجاره", "۲۵٪ اجاره ماهانه از هر طرف")
-                TariffLine("رهن کامل", "۰٫۵٪ از مبلغ رهن از هر طرف")
-                TariffLine("تمدید اجاره", "۱۲٫۵٪ اجاره ماهانه از هر طرف")
-                TariffLine("مالیات ارزش افزوده", "۱۰٪ بر حق کمیسیون هر طرف")
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "برای محاسبه دقیق مبلغ به تومان، از «ماشین حساب کمیسیون ۱۴۰۵» استفاده کنید.",
-                    fontSize = 11.sp, color = MelkProColors.TextSecondary, lineHeight = 18.sp
-                )
-            }
+        Spacer(Modifier.height(18.dp))
+        SectionHeader("ابزارها")
+        Spacer(Modifier.height(10.dp))
+        MenuRow(Icons.Rounded.Build, "ابزارهای تخصصی املاک", "ماشین‌حساب، تبدیل، فرم و چک‌لیست", onOpenTools)
+        MenuRow(Icons.Rounded.Calculate, "ماشین‌حساب کمیسیون ۱۴۰۵", "خرید/فروش، رهن‌واجاره، تمدید", onOpenCommission)
+        MenuRow(Icons.Rounded.CompareArrows, "مقایسه املاک", "مقایسه تا ۳ ملک کنار هم", onOpenCompare)
+        MenuRow(Icons.Rounded.CalendarMonth, "تقویم و یادآورها", "${PersianUtils.toPersianDigits(pending.toString())} یادآور فعال", onOpenCalendar)
+        MenuRow(Icons.Rounded.Backup, "پشتیبان‌گیری / بازیابی", "خروجی JSON کامل آفلاین", onOpenBackup)
+
+        Spacer(Modifier.height(18.dp))
+        SectionHeader("امنیت و تنظیمات")
+        Spacer(Modifier.height(10.dp))
+        MenuRow(Icons.Rounded.Lock, if (isPinEnabled) "تغییر/حذف قفل PIN" else "فعال‌سازی قفل PIN",
+            if (isPinEnabled) "رمز ورود فعال است" else "محافظت از ورود به برنامه", onClick = { showPinDialog = true })
+        MenuRow(Icons.Rounded.Settings, "تنظیمات بنگاه", "نام بنگاه، مدیر، تلفن، آدرس", onOpenSettings)
+
+        Spacer(Modifier.height(18.dp))
+        SectionHeader("خلاصه داده‌ها")
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SummaryChip("املاک", PersianUtils.toPersianDigits(propertyCount.toString()), Modifier.weight(1f))
+            SummaryChip("مشتریان", PersianUtils.toPersianDigits(customerCount.toString()), Modifier.weight(1f))
+            SummaryChip("یادآور", PersianUtils.toPersianDigits(pending.toString()), Modifier.weight(1f))
         }
-        Spacer(Modifier.height(16.dp))
 
-        MelkCard {
-            Column(Modifier.padding(16.dp)) {
-                Text("درباره ملک پرو", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
-                Spacer(Modifier.height(8.dp))
-                Text("نسخه ۱٫۰٫۳  •  کاملاً آفلاین  •  سال ۱۴۰۵", fontSize = 12.sp, color = MelkProColors.TextSecondary)
-                Text(
-                    "املاک: ${PersianUtils.toPersianDigits(propertyCount.toString())}  •  مشتریان: ${PersianUtils.toPersianDigits(customerCount.toString())}  •  یادآورها: ${PersianUtils.toPersianDigits(pending.toString())}",
-                    fontSize = 12.sp, color = MelkProColors.TextSecondary
-                )
-                Text("نقش فعال: ${RoleCode.OWNER.titleFa}", fontSize = 12.sp, color = MelkProColors.TextSecondary)
-                Text(
-                    "ثبت ملک و مشتری: ${if (RbacPolicy.can(RoleCode.OWNER, "properties:write")) "فعال" else "غیرفعال"}",
-                    fontSize = 11.sp, color = MelkProColors.TextSecondary
-                )
-            }
-        }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(18.dp))
+        SectionHeader("دسترسی نقش‌ها (نمایشی)")
+        Spacer(Modifier.height(10.dp))
+        RbacRow("مالک / مدیر", "دسترسی کامل به همه بخش‌ها")
+        RbacRow("مشاور", "املاک، مشتریان، پیگیری، قرارداد")
+        RbacRow("حسابدار / منشی", "مالی، اسناد، گزارش و پیگیری")
+
+        Spacer(Modifier.height(14.dp))
+        Text("ملک پرو — نسخه آفلاین ۱.۰.۴", fontSize = 11.sp, color = MelkProColors.TextSecondary, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(28.dp))
     }
 
     if (showPinDialog) {
-        PinDialog(
-            isPinEnabled = isPinEnabled,
-            onDismiss = { showPinDialog = false },
-            onEnable = { pin ->
-                onEnablePin(pin)
-                showPinDialog = false
-            },
-            onVerify = onVerifyPin,
-            onDisable = {
-                onDisablePin()
-                showPinDialog = false
-            }
-        )
+        PinDialog(isPinEnabled = isPinEnabled, onDismiss = { showPinDialog = false }, onEnable = { onEnablePin(it); showPinDialog = false },
+            onVerify = onVerifyPin, onDisable = { onDisablePin(); showPinDialog = false })
     }
 }
 
 @Composable
-private fun MoreToolRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    tint: androidx.compose.ui.graphics.Color,
-    onClick: () -> Unit
-) {
-    MelkCard(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), onClick = onClick) {
+private fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    MelkCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), onClick = onClick) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(MelkProColors.PrimaryLight), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = MelkProColors.PrimaryGreen)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+                Text(title, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
                 Text(subtitle, fontSize = 11.sp, color = MelkProColors.TextSecondary)
             }
             Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = MelkProColors.TextSecondary)
@@ -220,69 +156,55 @@ private fun MoreToolRow(
 }
 
 @Composable
-private fun TariffLine(title: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MelkProColors.TextPrimary, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(8.dp))
-        Text(value, fontSize = 11.sp, color = MelkProColors.PrimaryDark, fontWeight = FontWeight.Medium)
+private fun SummaryChip(label: String, value: String, modifier: Modifier = Modifier) {
+    MelkCard(modifier = modifier) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, fontWeight = FontWeight.Black, fontSize = 18.sp, color = MelkProColors.PrimaryGreen)
+            Text(label, fontSize = 11.sp, color = MelkProColors.TextSecondary)
+        }
     }
 }
 
 @Composable
-private fun PinDialog(
-    isPinEnabled: Boolean,
-    onDismiss: () -> Unit,
-    onEnable: (String) -> Unit,
-    onVerify: (String) -> Boolean,
-    onDisable: () -> Unit
-) {
-    var pin by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+private fun RbacRow(role: String, desc: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = MelkProColors.PrimaryGreen, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(role, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = MelkProColors.TextPrimary, modifier = Modifier.weight(1f))
+        Text(desc, fontSize = 10.sp, color = MelkProColors.TextSecondary)
+    }
+}
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (isPinEnabled) "غیرفعال‌سازی قفل" else "تنظیم رمز ۴ رقمی") },
-        text = {
-            Column {
-                Text(
-                    if (isPinEnabled) "رمز فعلی را وارد کنید" else "رمز ۴ رقمی دلخواه وارد کنید",
-                    fontSize = 12.sp, color = MelkProColors.TextSecondary
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = pin,
-                    onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(4) },
-                    label = { Text("PIN") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (error != null) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(error!!, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                }
+@Composable
+private fun PinDialog(isPinEnabled: Boolean, onDismiss: () -> Unit, onEnable: (String) -> Unit, onVerify: (String) -> Boolean, onDisable: () -> Unit) {
+    var pin by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var oldPin by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(onDismissRequest = onDismiss, confirmButton = {
+        TextButton(onClick = {
+            if (isPinEnabled) {
+                if (!onVerify(oldPin)) { error = "PIN فعلی اشتباه است"; return@TextButton }
+                if (pin.length < 4) { error = "PIN باید حداقل ۴ رقم باشد"; return@TextButton }
+                if (pin != confirm) { error = "تکرار PIN یکسان نیست"; return@TextButton }
+                onEnable(pin)
+            } else {
+                if (pin.length < 4) { error = "PIN باید حداقل ۴ رقم باشد"; return@TextButton }
+                if (pin != confirm) { error = "تکرار PIN یکسان نیست"; return@TextButton }
+                onEnable(pin)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                if (pin.length != 4) {
-                    error = "رمز باید ۴ رقم باشد"
-                    return@TextButton
-                }
-                if (isPinEnabled) {
-                    if (!onVerify(pin)) {
-                        error = "رمز اشتباه است"
-                        return@TextButton
-                    }
-                    onDisable()
-                } else {
-                    onEnable(pin)
-                }
-            }) { Text("تأیید") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } }
-    )
+        }) { Text("ذخیره") }
+    }, dismissButton = {
+        Row {
+            if (isPinEnabled) TextButton(onClick = { if (onVerify(oldPin)) onDisable() else error = "برای حذف، PIN فعلی را وارد کنید" }) { Text("حذف PIN", color = MelkProColors.HeartRed) }
+            TextButton(onClick = onDismiss) { Text("انصراف") }
+        }
+    }, title = { Text(if (isPinEnabled) "مدیریت قفل PIN" else "فعال‌سازی قفل PIN") }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (isPinEnabled) OutlinedTextField(oldPin, { oldPin = it.filter(Char::isDigit).take(8) }, label = { Text("PIN فعلی") }, singleLine = true)
+            OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(8) }, label = { Text("PIN جدید") }, singleLine = true)
+            OutlinedTextField(confirm, { confirm = it.filter(Char::isDigit).take(8) }, label = { Text("تکرار PIN جدید") }, singleLine = true)
+            if (error != null) Text(error!!, color = MelkProColors.HeartRed, fontSize = 12.sp)
+        }
+    })
 }

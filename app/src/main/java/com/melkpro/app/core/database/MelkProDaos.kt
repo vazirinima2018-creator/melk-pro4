@@ -166,6 +166,9 @@ interface SyncOperationDao {
 
 @Dao
 interface AgencyDao {
+    @Query("SELECT * FROM agencies LIMIT 1")
+    suspend fun getFirst(): AgencyEntity?
+
     @Query("SELECT * FROM agencies WHERE deletedAt IS NULL ORDER BY createdAt DESC")
     fun observeAgencies(): Flow<List<AgencyEntity>>
 
@@ -175,8 +178,11 @@ interface AgencyDao {
 
 @Dao
 interface RoleDao {
-    @Query("SELECT * FROM roles WHERE deletedAt IS NULL ORDER BY createdAt DESC")
+    @Query("SELECT * FROM roles WHERE deletedAt IS NULL ORDER BY name ASC")
     fun observeRoles(): Flow<List<RoleEntity>>
+
+    @Query("SELECT * FROM roles WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY name ASC")
+    fun observeRoles(agencyId: String): Flow<List<RoleEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(role: RoleEntity)
@@ -193,7 +199,7 @@ interface PermissionDao {
 
 @Dao
 interface UserDao {
-    @Query("SELECT * FROM users WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY createdAt DESC")
+    @Query("SELECT * FROM users WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY fullName ASC")
     fun observeUsers(agencyId: String): Flow<List<UserEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -202,11 +208,11 @@ interface UserDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(users: List<UserEntity>)
 
-    @Query("UPDATE users SET isActive = :active, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
+    @Query("UPDATE users SET isActive = :active, updatedAt = :now WHERE id = :id AND agencyId = :agencyId")
     suspend fun setActive(id: String, agencyId: String, active: Boolean, now: Long)
 
-    @Query("UPDATE users SET deletedAt = :now, updatedAt = :now, version = version + 1 WHERE id = :id AND agencyId = :agencyId")
-    suspend fun softDelete(id: String, agencyId: String, now: Long)
+    @Query("UPDATE users SET roleCode = :roleCode, updatedAt = :now WHERE id = :id AND agencyId = :agencyId")
+    suspend fun setRole(id: String, agencyId: String, roleCode: String, now: Long)
 }
 
 @Dao

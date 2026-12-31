@@ -24,12 +24,20 @@ class MainActivity : ComponentActivity() {
 
     private var darkMode by mutableStateOf(false)
     private var pinEnabled by mutableStateOf(false)
+    private var agencyName by mutableStateOf("")
+    private var agencyPhone by mutableStateOf("")
+    private var agencyAddress by mutableStateOf("")
+    private var managerName by mutableStateOf("")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         darkMode = preferences.isDarkMode
         pinEnabled = preferences.isPinEnabled
+        agencyName = preferences.agencyName
+        agencyPhone = preferences.agencyPhone
+        agencyAddress = preferences.agencyAddress
+        managerName = preferences.managerName
         MelkProColors.setDarkMode(darkMode)
         setTheme(
             if (darkMode) android.R.style.Theme_Material_NoActionBar
@@ -54,6 +62,15 @@ class MainActivity : ComponentActivity() {
                         onDisablePin = {
                             preferences.clearPin()
                             pinEnabled = false
+                        },
+                        agencyName = agencyName,
+                        agencyPhone = agencyPhone,
+                        agencyAddress = agencyAddress,
+                        managerName = managerName,
+                        onSaveSettings = { n, p, a, m ->
+                            preferences.agencyName = n; preferences.agencyPhone = p
+                            preferences.agencyAddress = a; preferences.managerName = m
+                            agencyName = n; agencyPhone = p; agencyAddress = a; managerName = m
                         }
                     )
                 }

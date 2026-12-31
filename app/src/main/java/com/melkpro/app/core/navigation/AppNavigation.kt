@@ -20,13 +20,10 @@ import com.melkpro.app.feature.customers.AddCustomerScreen
 import com.melkpro.app.feature.customers.CustomerDetailScreen
 import com.melkpro.app.feature.customers.CustomerViewModel
 import com.melkpro.app.feature.customers.CustomersScreen
-import com.melkpro.app.feature.contracts.ContractScreen
-import com.melkpro.app.feature.contracts.ContractViewModel
+import com.melkpro.app.feature.deals.DealsScreen
+import com.melkpro.app.feature.finance.FinanceScreen
 import com.melkpro.app.feature.home.HomeScreen
-import com.melkpro.app.feature.matches.MatchScreen
-import com.melkpro.app.feature.matches.MatchViewModel
-import com.melkpro.app.feature.followups.FollowUpViewModel
-import com.melkpro.app.feature.followups.FollowUpsScreen
+import com.melkpro.app.feature.management.*
 import com.melkpro.app.feature.more.MoreScreen
 import com.melkpro.app.feature.more.ReminderViewModel
 import com.melkpro.app.feature.properties.AddPropertyScreen
@@ -46,7 +43,12 @@ fun AppNavigation(
     isPinEnabled: Boolean,
     onEnablePin: (String) -> Unit,
     onVerifyPin: (String) -> Boolean,
-    onDisablePin: () -> Unit
+    onDisablePin: () -> Unit,
+    agencyName: String,
+    agencyPhone: String,
+    agencyAddress: String,
+    managerName: String,
+    onSaveSettings: (String, String, String, String) -> Unit
 ) {
     val propertyVm: PropertyViewModel = hiltViewModel()
     val customerVm: CustomerViewModel = hiltViewModel()
@@ -54,9 +56,7 @@ fun AppNavigation(
     val reminderVm: ReminderViewModel = hiltViewModel()
     val calendarVm: CalendarViewModel = hiltViewModel()
     val backupVm: BackupViewModel = hiltViewModel()
-    val followUpVm: FollowUpViewModel = hiltViewModel()
-    val contractVm: ContractViewModel = hiltViewModel()
-    val matchVm: MatchViewModel = hiltViewModel()
+    val mgmt: ManagementViewModel = hiltViewModel()
 
     val properties by propertyVm.properties.collectAsState()
     val customers by customerVm.customers.collectAsState()
@@ -64,9 +64,15 @@ fun AppNavigation(
     val transactions by transactionVm.transactions.collectAsState()
     val reminders by reminderVm.reminders.collectAsState()
     val visits by calendarVm.visits.collectAsState()
-    val followUps by followUpVm.followUps.collectAsState()
-    val contracts by contractVm.contracts.collectAsState()
-    val matchResults by matchVm.matches.collectAsState()
+    val deals by mgmt.deals.collectAsState()
+    val finance by mgmt.finance.collectAsState()
+    val tasks by mgmt.tasks.collectAsState()
+    val contacts by mgmt.contacts.collectAsState()
+    val documents by mgmt.documents.collectAsState()
+    val users by mgmt.users.collectAsState()
+    val teams by mgmt.teams.collectAsState()
+    val goals by mgmt.goals.collectAsState()
+    val checklists by mgmt.checklists.collectAsState()
 
     var currentTab by remember { mutableIntStateOf(0) }
     var selectedPropertyId by remember { mutableStateOf<String?>(null) }
@@ -84,27 +90,19 @@ fun AppNavigation(
     val comparedProperties = properties.filter { compareIds.contains(it.id) }
 
     fun openCommission(sale: Long = 0L, rahn: Long = 0L, rent: Long = 0L) {
-        commissionSeed = Triple(sale, rahn, rent)
-        visitMessage = null
-        activeTool = "commission"
+        commissionSeed = Triple(sale, rahn, rent); visitMessage = null; activeTool = "commission"
     }
-
     fun toggleCompare(property: com.melkpro.app.core.database.PropertyEntity) {
-        compareIds = if (compareIds.contains(property.id)) {
-            compareIds - property.id
-        } else if (compareIds.size < 3) {
-            compareIds + property.id
-        } else {
-            infoMessage = "حداکثر ۳ ملک را می‌توان مقایسه کرد"
-            compareIds
-        }
+        compareIds = if (compareIds.contains(property.id)) compareIds - property.id
+        else if (compareIds.size < 3) compareIds + property.id
+        else { infoMessage = "حداکثر ۳ ملک را می‌توان مقایسه کرد"; compareIds }
     }
 
     when {
         selectedProperty != null -> {
             PropertyDetailScreen(
                 property = selectedProperty,
-                agencyName = "ملک پرو",
+                agencyName = agencyName.ifBlank { "ملک پرو" },
                 isComparing = compareIds.contains(selectedProperty.id),
                 onBack = { selectedPropertyId = null },
                 onScheduleVisit = {
@@ -126,16 +124,7 @@ fun AppNavigation(
 
         selectedCustomer != null -> {
             val req = requirements.lastOrNull { it.customerId == selectedCustomer.id }
-            val matching = properties.filter { prop ->
-                val typeOk = req == null || req.propertyType == prop.propertyType
-                val dealOk = req == null || req.dealType == prop.dealType
-                val priceOk = req == null || req.maxPriceToman <= 0L || prop.priceToman <= req.maxPriceToman
-                val areaOk = req == null || req.minAreaSqm <= 0 || prop.areaSqm >= req.minAreaSqm
-                val bedOk = req == null || req.minBedrooms <= 0 || prop.bedrooms >= req.minBedrooms
-                val districtOk = req == null || req.preferredDistrict.isBlank() ||
-                    prop.district.contains(req.preferredDistrict, ignoreCase = true)
-                typeOk && dealOk && priceOk && areaOk && bedOk && districtOk
-            }
+            val matching = com.melkpro.app.domain.matching.MatchEngine.bestForCustomer(properties, req).map { it.property }
             CustomerDetailScreen(
                 customer = selectedCustomer,
                 requirement = req,
@@ -150,142 +139,65 @@ fun AppNavigation(
             )
         }
 
-        showAddProperty -> {
-            AddPropertyScreen(
-                onBack = { showAddProperty = false },
-                onSave = { input ->
-                    propertyVm.addProperty(input)
-                    showAddProperty = false
-                    currentTab = 1
-                    infoMessage = "ملک «${input.title}» ذخیره شد"
-                }
-            )
-        }
+        showAddProperty -> AddPropertyScreen(onBack = { showAddProperty = false }, onSave = { input ->
+            propertyVm.addProperty(input); showAddProperty = false; currentTab = 1; infoMessage = "ملک «${input.title}» ذخیره شد"
+        })
 
-        showAddCustomer -> {
-            AddCustomerScreen(
-                onBack = { showAddCustomer = false },
-                onSave = { input ->
-                    customerVm.addCustomer(input)
-                    showAddCustomer = false
-                    currentTab = 2
-                    infoMessage = "مشتری «${input.fullName}» ذخیره شد"
-                }
-            )
-        }
+        showAddCustomer -> AddCustomerScreen(onBack = { showAddCustomer = false }, onSave = { input ->
+            customerVm.addCustomer(input); showAddCustomer = false; currentTab = 2; infoMessage = "مشتری «${input.fullName}» ذخیره شد"
+        })
 
-        activeTool == "commission" -> {
-            CommissionScreen(
-                onBack = { activeTool = null },
-                onSaveAsTransaction = { title, amount ->
-                    transactionVm.addTransaction(title, "درآمد", amount)
-                    activeTool = null
-                    currentTab = 3
-                    infoMessage = "حق کمیسیون در تراکنش‌ها ثبت شد"
-                },
-                initialSalePrice = commissionSeed.first,
-                initialRahn = commissionSeed.second,
-                initialRent = commissionSeed.third
-            )
-        }
+        activeTool == "commission" -> CommissionScreen(onBack = { activeTool = null }, onSaveAsTransaction = { title, amount ->
+            transactionVm.addTransaction(title, "درآمد", amount); activeTool = null; currentTab = 4; infoMessage = "حق کمیسیون در تراکنش‌ها ثبت شد"
+        }, initialSalePrice = commissionSeed.first, initialRahn = commissionSeed.second, initialRent = commissionSeed.third)
 
-        activeTool == "compare" -> {
-            CompareScreen(
-                selected = comparedProperties,
-                onBack = { activeTool = null },
-                onRemove = { compareIds = compareIds - it.id }
-            )
-        }
+        activeTool == "compare" -> CompareScreen(selected = comparedProperties, onBack = { activeTool = null }, onRemove = { compareIds = compareIds - it.id })
 
-        activeTool == "calendar" -> {
-            CalendarScreen(
-                visits = visits,
-                reminders = reminders,
-                properties = properties,
-                onBack = { activeTool = null },
-                onAddVisit = { propertyId, at, notes ->
-                    calendarVm.addVisit(propertyId, at, notes)
-                    infoMessage = "بازدید ثبت شد"
-                },
-                onAddReminder = { title, at ->
-                    calendarVm.addReminder(title, at)
-                    infoMessage = "یادآور ثبت شد"
-                },
-                onCompleteReminder = { reminder, done -> calendarVm.setReminderCompleted(reminder, done) },
-                onDeleteReminder = { calendarVm.deleteReminder(it) }
-            )
-        }
+        activeTool == "calendar" -> CalendarScreen(visits = visits, reminders = reminders, properties = properties, onBack = { activeTool = null },
+            onAddVisit = { propertyId, at, notes -> calendarVm.addVisit(propertyId, at, notes); infoMessage = "بازدید ثبت شد" },
+            onAddReminder = { title, at -> calendarVm.addReminder(title, at); infoMessage = "یادآور ثبت شد" },
+            onCompleteReminder = { reminder, done -> calendarVm.setReminderCompleted(reminder, done) },
+            onDeleteReminder = { calendarVm.deleteReminder(it) })
 
-        activeTool == "backup" -> {
-            BackupScreen(vm = backupVm, onBack = { activeTool = null })
-        }
-
-        activeTool == "followups" -> {
-            FollowUpsScreen(
-                followUps = followUps,
-                customers = customers,
-                onBack = { activeTool = null },
-                onAdd = { customerId, at, notes ->
-                    followUpVm.addFollowUp(customerId, at, notes)
-                },
-                onSetStatus = { f, status -> followUpVm.setStatus(f, status) },
-                onDelete = { followUpVm.softDelete(it) }
-            )
-        }
-
-        activeTool == "contracts" -> {
-            ContractScreen(
-                contracts = contracts,
-                properties = properties,
-                customers = customers,
-                onBack = { activeTool = null },
-                onAdd = { input ->
-                    contractVm.addContract(input)
-                },
-                onSetStatus = { c, status -> contractVm.setStatus(c, status) },
-                onDelete = { contractVm.softDelete(it) }
-            )
-        }
-
-        activeTool == "matches" -> {
-            LaunchedEffect(Unit) { matchVm.computeMatches() }
-            MatchScreen(
-                matches = matchResults,
-                properties = properties,
-                customers = customers,
-                onBack = { activeTool = null }
-            )
-        }
+        activeTool == "backup" -> BackupScreen(vm = backupVm, onBack = { activeTool = null })
+        activeTool == "deals" -> DealsScreen(deals = deals, properties = properties, customers = customers, onBack = { activeTool = null },
+            onSave = { mgmt.saveDeal(it); infoMessage = "پرونده معامله ذخیره شد" }, onSetStage = { d, s -> mgmt.setDealStage(d, s) }, onDelete = { mgmt.deleteDeal(it) })
+        activeTool == "finance" -> FinanceScreen(records = finance, onBack = { activeTool = null },
+            onSave = { mgmt.saveFinance(it); infoMessage = "رکورد مالی ذخیره شد" }, onSetStatus = { r, s -> mgmt.setFinanceStatus(r, s) }, onDelete = { mgmt.deleteFinance(it) })
+        activeTool == "tasks" -> TasksScreen(tasks = tasks, customers = customers, properties = properties, onBack = { activeTool = null },
+            onSave = { mgmt.saveTask(it); infoMessage = "پیگیری/وظیفه ذخیره شد" }, onSetStatus = { t, s -> mgmt.setTaskStatus(t, s) }, onDelete = { mgmt.deleteTask(it) })
+        activeTool == "documents" -> DocumentsScreen(documents = documents, onBack = { activeTool = null },
+            onSave = { mgmt.saveDocument(it); infoMessage = "سند ذخیره شد" }, onToggleLock = { mgmt.toggleDocumentLock(it) }, onDelete = { mgmt.deleteDocument(it) })
+        activeTool == "reports" -> ReportsScreen(properties = properties, customers = customers, deals = deals, finance = finance, tasks = tasks, contacts = contacts, onBack = { activeTool = null })
+        activeTool == "staff" -> StaffScreen(users = users, teams = teams, goals = goals, onBack = { activeTool = null },
+            onSaveUser = { mgmt.saveUser(it); infoMessage = "کاربر ذخیره شد" }, onToggleActive = { mgmt.setUserActive(it, !it.isActive) }, onSaveTeam = { mgmt.saveTeam(it) }, onSaveGoal = { mgmt.saveGoal(it) })
+        activeTool == "search" -> GlobalSearchScreen(queryInit = "", properties = properties, customers = customers, deals = deals, documents = documents, onBack = { activeTool = null },
+            onOpenProperty = { selectedPropertyId = it.id; activeTool = null }, onOpenCustomer = { selectedCustomerId = it.id; activeTool = null })
+        activeTool == "tools" -> ToolsHubScreen(onBack = { activeTool = null }, onOpenCommission = { openCommission() }, onOpenCompare = { activeTool = "compare" },
+            onOpenCalendar = { activeTool = "calendar" }, onOpenBackup = { activeTool = "backup" }, onOpenConverters = { activeTool = "converters" }, onOpenChecklists = { activeTool = "checklists" })
+        activeTool == "converters" -> ConvertersScreen(onBack = { activeTool = "tools" })
+        activeTool == "checklists" -> ChecklistsScreen(onBack = { activeTool = "tools" })
+        activeTool == "settings" -> SettingsScreen(agencyName = agencyName, agencyPhone = agencyPhone, agencyAddress = agencyAddress, managerName = managerName,
+            onSave = { n, p, a, m -> onSaveSettings(n,p,a,m); infoMessage = "تنظیمات بنگاه ذخیره شد"; activeTool = null }, onBack = { activeTool = null })
 
         else -> {
             val tabs = listOf(
-                NavTab("خانه", Icons.Rounded.Home),
+                NavTab("داشبورد", Icons.Rounded.Dashboard),
                 NavTab("املاک", Icons.Rounded.Apartment),
                 NavTab("مشتریان", Icons.Rounded.Groups),
-                NavTab("تراکنش‌ها", Icons.Rounded.ReceiptLong),
+                NavTab("معاملات", Icons.Rounded.Handshake),
                 NavTab("بیشتر", Icons.Rounded.MoreHoriz)
             )
             Scaffold(
                 containerColor = MelkProColors.Background,
                 bottomBar = {
-                    NavigationBar(
-                        containerColor = MelkProColors.Surface,
-                        tonalElevation = 0.dp
-                    ) {
+                    NavigationBar(containerColor = MelkProColors.Surface, tonalElevation = 0.dp) {
                         tabs.forEachIndexed { idx, tab ->
                             NavigationBarItem(
                                 selected = currentTab == idx,
-                                onClick = {
-                                    currentTab = idx
-                                    infoMessage = null
-                                },
+                                onClick = { currentTab = idx; infoMessage = null },
                                 icon = { Icon(tab.icon, contentDescription = tab.title) },
-                                label = {
-                                    Text(
-                                        tab.title,
-                                        style = MelkProTypography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
-                                    )
-                                },
+                                label = { Text(tab.title, style = MelkProTypography.labelSmall.copy(fontWeight = FontWeight.SemiBold)) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MelkProColors.OnPrimary,
                                     selectedTextColor = MelkProColors.PrimaryGreen,
@@ -300,19 +212,9 @@ fun AppNavigation(
             ) { padding ->
                 Column(modifier = Modifier.padding(padding).fillMaxSize()) {
                     if (infoMessage != null) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MelkProColors.PrimaryLight,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                infoMessage!!,
-                                color = MelkProColors.PrimaryDark,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(12.dp)
-                            )
+                        Surface(shape = RoundedCornerShape(12.dp), color = MelkProColors.PrimaryLight,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Text(infoMessage!!, color = MelkProColors.PrimaryDark, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
                         }
                     }
 
@@ -322,75 +224,51 @@ fun AppNavigation(
                             onToggleTheme = onToggleTheme,
                             propertyCount = properties.size,
                             customerCount = customers.size,
-                            netIncome = transactions.filter { it.type == "درآمد" }.sumOf { it.amountToman } -
-                                transactions.filter { it.type == "هزینه" }.sumOf { it.amountToman },
-                            reminderCount = reminders.count { !it.isCompleted },
+                            netIncome = transactions.filter { it.type == "درآمد" }.sumOf { it.amountToman } - transactions.filter { it.type == "هزینه" }.sumOf { it.amountToman } +
+                                finance.filter { it.direction == "درآمد" && it.status == "پرداخت‌شده" }.sumOf { it.amountToman } - finance.filter { it.direction == "هزینه" && it.status == "پرداخت‌شده" }.sumOf { it.amountToman },
+                            reminderCount = reminders.count { !it.isCompleted } + tasks.count { it.status != "انجام‌شده" },
                             featured = properties,
                             onOpenProperties = { currentTab = 1 },
                             onOpenCustomers = { currentTab = 2 },
-                            onOpenTransactions = { currentTab = 3 },
+                            onOpenTransactions = { activeTool = "finance" },
                             onOpenMore = { currentTab = 4 },
                             onOpenCommission = { openCommission() },
                             onOpenCompare = { activeTool = "compare" },
                             onOpenCalendar = { activeTool = "calendar" },
                             onOpenBackup = { activeTool = "backup" },
-                            onSelectProperty = {
-                                visitMessage = null
-                                selectedPropertyId = it.id
-                            }
+                            onSelectProperty = { visitMessage = null; selectedPropertyId = it.id }
                         )
 
                         1 -> PropertiesScreen(
-                            properties = properties,
-                            compareIds = compareIds,
-                            onBack = { currentTab = 0 },
-                            onSelectProperty = {
-                                visitMessage = null
-                                selectedPropertyId = it.id
-                            },
-                            onToggleFavorite = { propertyVm.toggleFavorite(it) },
-                            onToggleCompare = { toggleCompare(it) },
-                            onOpenCompare = { activeTool = "compare" },
-                            onOpenAdd = { showAddProperty = true }
+                            properties = properties, compareIds = compareIds, onBack = { currentTab = 0 },
+                            onSelectProperty = { visitMessage = null; selectedPropertyId = it.id },
+                            onToggleFavorite = { propertyVm.toggleFavorite(it) }, onToggleCompare = { toggleCompare(it) },
+                            onOpenCompare = { activeTool = "compare" }, onOpenAdd = { showAddProperty = true }
                         )
 
                         2 -> CustomersScreen(
-                            customers = customers,
-                            requirements = requirements,
-                            onBack = { currentTab = 0 },
-                            onSelectCustomer = { selectedCustomerId = it.id },
-                            onShowAdd = { showAddCustomer = true },
+                            customers = customers, requirements = requirements, onBack = { currentTab = 0 },
+                            onSelectCustomer = { selectedCustomerId = it.id }, onShowAdd = { showAddCustomer = true },
                             onDelete = { customerVm.softDelete(it) }
                         )
 
-                        3 -> TransactionsScreen(
-                            transactions = transactions,
-                            onBack = { currentTab = 0 },
-                            onAdd = { title, type, amount ->
-                                transactionVm.addTransaction(title, type, amount)
-                                infoMessage = "تراکنش ثبت شد"
-                            },
-                            onDelete = { transactionVm.softDelete(it) }
+                        3 -> DealsScreen(
+                            deals = deals, properties = properties, customers = customers, onBack = { currentTab = 0 },
+                            onSave = { mgmt.saveDeal(it); infoMessage = "پرونده معامله ذخیره شد" },
+                            onSetStage = { d, s -> mgmt.setDealStage(d, s) }, onDelete = { mgmt.deleteDeal(it) }
                         )
 
                         4 -> MoreScreen(
-                            isDark = isDark,
-                            onToggleTheme = onToggleTheme,
-                            isPinEnabled = isPinEnabled,
-                            onEnablePin = onEnablePin,
-                            onVerifyPin = onVerifyPin,
-                            onDisablePin = onDisablePin,
-                            reminders = reminders,
-                            propertyCount = properties.size,
-                            customerCount = customers.size,
-                            onBack = { currentTab = 0 },
-                            onOpenCommission = { openCommission() },
-                            onOpenCompare = { activeTool = "compare" },
-                            onOpenCalendar = { activeTool = "calendar" },
-                            onOpenBackup = { activeTool = "backup" },
-                            onOpenFollowUps = { activeTool = "followups" },
-                            onOpenContracts = { activeTool = "contracts" },
-                            onOpenMatches = { activeTool = "matches" }
+                            isDark = isDark, onToggleTheme = onToggleTheme, isPinEnabled = isPinEnabled,
+                            onEnablePin = onEnablePin, onVerifyPin = onVerifyPin, onDisablePin = onDisablePin,
+                            reminders = reminders, propertyCount = properties.size, customerCount = customers.size,
+                            onBack = { currentTab = 0 }, onOpenCommission = { openCommission() }, onOpenCompare = { activeTool = "compare" },
+                            onOpenCalendar = { activeTool = "calendar" }, onOpenBackup = { activeTool = "backup" },
+                            onOpenDeals = { activeTool = "deals" }, onOpenFinance = { activeTool = "finance" },
+                            onOpenTasks = { activeTool = "tasks" }, onOpenDocuments = { activeTool = "documents" },
+                            onOpenReports = { activeTool = "reports" }, onOpenStaff = { activeTool = "staff" },
+                            onOpenSearch = { activeTool = "search" }, onOpenTools = { activeTool = "tools" },
+                            onOpenSettings = { activeTool = "settings" }
                         )
                     }
                 }
