@@ -51,7 +51,10 @@ fun MoreScreen(
     onOpenTransactions: () -> Unit,
     onOpenMatches: () -> Unit,
     onOpenFollowUps: () -> Unit,
-    onOpenContracts: () -> Unit
+    onOpenContracts: () -> Unit,
+    userName: String,
+    userRole: String,
+    onLogout: () -> Unit
 ) {
     var showPinDialog by remember { mutableStateOf(false) }
     val pending = reminders.count { !it.isCompleted }
@@ -85,6 +88,23 @@ fun MoreScreen(
                     Text(if (isDark) "حالت شب فعال است" else "حالت روز فعال است", fontSize = 12.sp, color = MelkProColors.TextSecondary)
                 }
                 Switch(checked = isDark, onCheckedChange = { onToggleTheme() })
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+        MelkCard {
+            Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(46.dp).clip(CircleShape).background(MelkProColors.PrimaryLight), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Person, contentDescription = null, tint = MelkProColors.PrimaryGreen)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(userName, fontWeight = FontWeight.Bold, color = MelkProColors.TextPrimary)
+                    Text(userRole, fontSize = 12.sp, color = MelkProColors.TextSecondary)
+                }
+                TextButton(onClick = onLogout) {
+                    Text("خروج", color = MelkProColors.HeartRed, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                }
             }
         }
 

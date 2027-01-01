@@ -54,7 +54,10 @@ fun AppNavigation(
     agencyPhone: String,
     agencyAddress: String,
     managerName: String,
-    onSaveSettings: (String, String, String, String) -> Unit
+    onSaveSettings: (String, String, String, String) -> Unit,
+    userName: String,
+    userRole: String,
+    onLogout: () -> Unit
 ) {
     val propertyVm: PropertyViewModel = hiltViewModel()
     val customerVm: CustomerViewModel = hiltViewModel()
@@ -300,7 +303,10 @@ fun AppNavigation(
                             onOpenTransactions = { activeTool = "transactions" },
                             onOpenMatches = { activeTool = "matches" },
                             onOpenFollowUps = { activeTool = "followups" },
-                            onOpenContracts = { activeTool = "contracts" }
+                            onOpenContracts = { activeTool = "contracts" },
+                            userName = userName,
+                            userRole = userRole,
+                            onLogout = onLogout
                         )
                     }
                 }

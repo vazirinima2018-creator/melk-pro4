@@ -202,6 +202,15 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE agencyId = :agencyId AND deletedAt IS NULL ORDER BY fullName ASC")
     fun observeUsers(agencyId: String): Flow<List<UserEntity>>
 
+    @Query("SELECT COUNT(*) FROM users WHERE deletedAt IS NULL")
+    suspend fun countAll(): Int
+
+    @Query("SELECT * FROM users WHERE username = :username AND deletedAt IS NULL LIMIT 1")
+    suspend fun findByUsername(username: String): UserEntity?
+
+    @Query("SELECT * FROM users WHERE id = :id AND deletedAt IS NULL LIMIT 1")
+    suspend fun findById(id: String): UserEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(user: UserEntity)
 

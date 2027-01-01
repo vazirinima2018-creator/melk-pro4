@@ -13,6 +13,11 @@ class AppPreferences @Inject constructor(
 ) {
     private val prefs = context.getSharedPreferences("melkpro_prefs", Context.MODE_PRIVATE)
 
+    /** Remembers the last signed-in local account so the app reopens straight into the dashboard. */
+    var signedInUserId: String
+        get() = prefs.getString("signed_in_user", "") ?: ""
+        set(v) { prefs.edit().putString("signed_in_user", v).apply() }
+
     val isDarkMode: Boolean get() = prefs.getBoolean("dark_mode", false)
     fun setDarkMode(enabled: Boolean) { prefs.edit().putBoolean("dark_mode", enabled).apply() }
 

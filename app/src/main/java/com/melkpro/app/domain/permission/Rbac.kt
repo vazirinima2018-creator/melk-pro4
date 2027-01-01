@@ -5,7 +5,12 @@ enum class RoleCode(val titleFa: String) {
     MANAGER("مدیر داخلی"),
     CONSULTANT("مشاور املاک"),
     ACCOUNTANT("حسابدار"),
-    SECRETARY("منشی")
+    SECRETARY("منشی");
+
+    companion object {
+        fun from(code: String): RoleCode =
+            entries.firstOrNull { it.name.equals(code, ignoreCase = true) } ?: OWNER
+    }
 }
 
 object RbacPolicy {
