@@ -86,10 +86,6 @@ fun AppNavigation(
     val followUps by followUpVm.followUps.collectAsState()
     val contracts by contractVm.contracts.collectAsState()
 
-    LaunchedEffect(activeTool) {
-        if (activeTool == "matches") matchVm.computeMatches()
-    }
-
     var currentTab by remember { mutableIntStateOf(0) }
     var selectedPropertyId by remember { mutableStateOf<String?>(null) }
     var selectedCustomerId by remember { mutableStateOf<String?>(null) }
@@ -100,6 +96,10 @@ fun AppNavigation(
     var commissionSeed by remember { mutableStateOf(Triple(0L, 0L, 0L)) }
     var visitMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(activeTool) {
+        if (activeTool == "matches") matchVm.computeMatches()
+    }
 
     val selectedProperty = properties.firstOrNull { it.id == selectedPropertyId }
     val selectedCustomer = customers.firstOrNull { it.id == selectedCustomerId }
